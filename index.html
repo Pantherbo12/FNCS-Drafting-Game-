@@ -873,6 +873,62 @@
     }
     .pvp-header.visible { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   </style>
+  <style id="red-grey-white-theme">
+  :root {
+    --bg: #141416 !important;
+    --panel: #1f2024 !important;
+    --card: #1f2024 !important;
+    --surface: #282a2f !important;
+    --border: #3a3d45 !important;
+    --accent: #ef4444 !important;
+    --primary: #ef4444 !important;
+    --text: #ffffff !important;
+    --muted: #b0b5bf !important;
+  }
+
+  body {
+    background: #141416 !important;
+    background-image: radial-gradient(circle at top, #27272b 0%, #141416 65%) !important;
+    color: #ffffff !important;
+  }
+
+  /* Panels, Cards & Slots */
+  .card, .panel, [class*="card"], [class*="panel"], [class*="slot"], [class*="box"] {
+    background-color: #1f2024 !important;
+    border-color: #3a3d45 !important;
+  }
+
+  /* Title Gradient & Accent Text */
+  header h1 span, h1 span {
+    background: linear-gradient(90deg, #ef4444, #ffffff) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+  }
+
+  /* Primary Gradient Buttons & Active Mode Tabs */
+  button[class*="active"],
+  .active,
+  button[style*="gradient"],
+  #spinBtn,
+  #simBtn,
+  .btn-primary {
+    background: linear-gradient(90deg, #dc2626, #f87171) !important;
+    color: #ffffff !important;
+    border-color: #ef4444 !important;
+  }
+
+  /* Secondary / Neutral Grey Buttons */
+  button:not([class*="active"]):not(.active):not(#spinBtn):not(#simBtn) {
+    background-color: #2b2d33 !important;
+    color: #f3f4f6 !important;
+    border-color: #454852 !important;
+  }
+
+  button:hover:not(:disabled) {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.35) !important;
+  }
+</style>
 </head>
 <body>
   <div class="container">
