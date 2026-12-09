@@ -873,6 +873,15 @@
     }
     .pvp-header.visible { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   </style>
+  /* Keep the top row inside player cards transparent */
+  [class*="card"] > div:first-child,
+  [class*="card-top"],
+  [class*="card-header"],
+  [class*="pro-top"] {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+  }
   <style id="red-grey-white-theme">
   :root {
     --bg: #141416 !important;
