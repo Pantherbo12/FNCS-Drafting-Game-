@@ -5405,7 +5405,7 @@
     setTimeout(renamePassAndPlay, 500);
   })();
 </script>
- <script id="multi-year-mode">
+<script id="multi-year-mode">
   (function () {
     const CAREER_KEY = "fncs_multi_year_career_v2";
     const HOF_KEY = "fncs_multi_year_hof_v1";
@@ -5438,7 +5438,6 @@
     function collectCurrentRunSnapshot() {
       const bodyText = (document.body.innerText || "").replace(/\s+/g, " ");
 
-      // Try to grab visible roster / drafted slots / perks text if present on screen
       const headingsAndCards = Array.from(
         document.querySelectorAll("h1, h2, h3, h4, [class*='card'], [class*='slot'], [class*='perk'], [class*='roster']")
       )
@@ -5472,36 +5471,7 @@
       renderHallOfFame();
     }
 
-    function resetRunStateCompletely() {
-      // Clear game/roguelike/draft keys in localStorage while preserving our multi-year & HoF records
-      try {
-        const keysToRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (!k) continue;
-          if (k === CAREER_KEY || k === HOF_KEY) continue;
-          if (/fncs|draft|rogue|run|career|roster|perk|slot|save|state/i.test(k)) {
-            keysToRemove.push(k);
-          }
-        }
-        keysToRemove.forEach((k) => localStorage.removeItem(k));
-      } catch {}
-
-      // Click any reset / new run buttons in the app so in-memory state resets cleanly
-      const resetButtons = Array.from(document.querySelectorAll("button")).filter((btn) => {
-        const txt = (btn.textContent || "").trim();
-        return /new roguelike run|reset draft|reset run|start over/i.test(txt);
-      });
-
-      resetButtons.forEach((btn) => {
-        try {
-          btn.click();
-        } catch {}
-      });
-    }
-
     function advanceToNextYear() {
-      // Save this year's run to Hall of Fame if not already saved
       if (!career.savedForCurrentYear) {
         const entry = collectCurrentRunSnapshot();
         hallOfFame.unshift(entry);
@@ -5513,7 +5483,6 @@
       career.savedForCurrentYear = false;
       saveJson(CAREER_KEY, career);
 
-      resetRunStateCompletely();
       renderHud();
       renderHallOfFame();
     }
@@ -5545,7 +5514,7 @@
               Save Run to HoF
             </button>
             <button type="button" id="nextYearBtn" style="padding:6px 12px;border-radius:8px;cursor:pointer;">
-              Next Year (Reset Roster &amp; Upgrades)
+              Next Year
             </button>
             <button type="button" id="resetCareerYearsBtn" style="padding:6px 10px;border-radius:8px;cursor:pointer;opacity:0.85;">
               Reset All Years
@@ -5644,7 +5613,6 @@
         .join("");
     }
 
-    // Automatically save to Hall of Fame when Global LAN (#12) is clicked/completed
     document.addEventListener("click", (e) => {
       const text = ((e.target && e.target.textContent) || "").trim();
       if (/global lan/i.test(text) || /finish.*globals|end.*season|complete.*globals/i.test(text)) {
