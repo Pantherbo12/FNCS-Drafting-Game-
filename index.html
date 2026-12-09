@@ -5405,5 +5405,131 @@
     setTimeout(renamePassAndPlay, 500);
   })();
 </script>
+  <script id="multi-year-mode">
+  (function () {
+    const STORAGE_KEY = "fncs_multi_year_state_v1";
+
+    const defaultState = {
+      year: 1,
+      yearsCompleted: 0,
+      globalTitles: 0,
+      history: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    let career = loadState();
+
+    function ensureHud() {
+      if (document.getElementById("multiYearHud")) return;
+
+      const hud = document.createElement("div");
+      hud.id = "multiYearHud";
+      hud.style.cssText = [
+        "display:flex",
+        "flex-wrap:wrap",
+        "align-items:center",
+        "justify-content:space-between",
+        "gap:10px",
+        "margin:12px auto",
+        "padding:10px 14px",
+        "max-width:1200px",
+        "border-radius:10px",
+        "border:1px solid #3f3f46",
+        "background:#111114",
+        "color:#ffffff",
+        "font-size:13px"
+      ].join(";");
+
+      hud.innerHTML = `
+        <div id="multiYearSummary" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="nextYearBtn" style="padding:6px 12px;border-radius:8px;cursor:pointer;">
+            Advance to Year <span id="nextYearNum">${career.year + 1}</span>
+          </button>
+          <button type="button" id="resetCareerYearsBtn" style="padding:6px 10px;border-radius:8px;cursor:pointer;opacity:0.85;">
+            Reset Years
+          </button>
+        </div>
+      `;
+
+      const target = document.querySelector("main") || document.body.firstElementChild;
+      if (target && target.parentNode) {
+        target.parentNode.insertBefore(hud, target);
+      } else {
+        document.body.prepend(hud);
+      }
+
+      document.getElementById("nextYearBtn").addEventListener("click", () => {
+        career.yearsCompleted += 1;
+        career.year += 1;
+        career.history.push({
+          yearCompleted: career.yearsCompleted,
+          timestamp: new Date().toISOString()
+        });
+        saveState(career);
+        renderHud();
+
+        // Click reset/new run button if present so event #1 can be played again in the new year
+        const resetCandidates = Array.from(document.querySelectorAll("button"));
+        const newRunBtn = resetCandidates.find((b) =>
+          /new roguelike run|reset draft/i.test(b.textContent || "")
+        );
+        if (newRunBtn) newRunBtn.click();
+      });
+
+      document.getElementById("resetCareerYearsBtn").addEventListener("click", () => {
+        career = { ...defaultState };
+        saveState(career);
+        renderHud();
+      });
+
+      renderHud();
+    }
+
+    function renderHud() {
+      const summary = document.getElementById("multiYearSummary");
+      const nextYearNum = document.getElementById("nextYearNum");
+      if (!summary || !nextYearNum) return;
+
+      summary.innerHTML = `
+        <span><strong>CAREER YEAR:</strong> Year ${career.year}</span>
+        <span><strong>SEASONS COMPLETED:</strong> ${career.yearsCompleted}</span>
+        <span><strong>GLOBAL TITLES:</strong> ${career.globalTitles}</span>
+      `;
+      nextYearNum.textContent = String(career.year + 1);
+    }
+
+    // Detect when Global LAN (#12) is clicked/selected so users can easily roll into the next year
+    document.addEventListener("click", (e) => {
+      const clickedText = (e.target && e.target.textContent) || "";
+      if (/global lan/i.test(clickedText)) {
+        career.globalTitles += 1;
+        saveState(career);
+        renderHud();
+      }
+    });
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", ensureHud);
+    } else {
+      ensureHud();
+    }
+    setTimeout(ensureHud, 500);
+  })();
+</script>
 </body>
 </html>
