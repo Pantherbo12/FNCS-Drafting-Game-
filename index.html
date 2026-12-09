@@ -873,16 +873,21 @@
     }
     .pvp-header.visible { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   </style>
-  <style id="card-top-fix">
-  [class*="card"] > div:first-child,
-  [class*="card-top"],
-  [class*="card-header"],
-  [class*="pro-top"] {
+  [class*="badge"],
+  [class*="pill"],
+  [class*="tag"],
+  [class*="role"],
+  [class*="region"] {
     background: transparent !important;
     background-color: transparent !important;
-    background-image: none !important;
     border-color: transparent !important;
     box-shadow: none !important;
+  }
+
+  [class*="rating"],
+  [class*="ovr"],
+  [class*="score"] {
+    color: #ef4444 !important;
   }
 </style>
 </head>
