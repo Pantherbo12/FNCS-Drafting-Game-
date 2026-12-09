@@ -873,68 +873,58 @@
     }
     .pvp-header.visible { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   </style>
+  <style id="rbw-theme">
   :root {
-    --bg: #141416 !important;
-    --panel: #1f2024 !important;
-    --card: #1f2024 !important;
-    --surface: #282a2f !important;
-    --border: #3b3e46 !important;
+    --bg: #050505 !important;
+    --panel: #0e0e10 !important;
+    --card: #0e0e10 !important;
+    --surface: #161619 !important;
+    --border: #2c2c30 !important;
+    --accent: #ef4444 !important;
+    --accent-2: #dc2626 !important;
     --text: #ffffff !important;
-    --muted: #b8bec8 !important;
+    --muted: #d4d4d8 !important;
   }
 
-  body {
-    background: #141416 !important;
-    background-image: radial-gradient(circle at top, #2a2b30 0%, #141416 65%) !important;
+  html, body {
+    background: #050505 !important;
+    background-image: radial-gradient(circle at top, #1a0909 0%, #050505 65%) !important;
     color: #ffffff !important;
   }
 
-  /* Keep blue card blue */
-  [class*="card"][style*="blue"],
-  [class*="card"][style*="56, 189, 248"],
-  [class*="card"][style*="59, 130, 246"],
-  [class*="tier-blue"],
-  [data-tier*="blue"] {
-    background: linear-gradient(160deg, rgba(37, 99, 235, 0.35) 0%, #1f2024 65%) !important;
-    border-color: #3b82f6 !important;
+  .card, .panel, [class*="card"], [class*="panel"], [class*="slot"], [class*="box"], [class*="metric"] {
+    background: #0e0e10 !important;
+    background-image: none !important;
+    border-color: #2c2c30 !important;
+    color: #ffffff !important;
   }
 
-  /* Keep purple card purple */
-  [class*="card"][style*="purple"],
-  [class*="card"][style*="168, 85, 247"],
-  [class*="card"][style*="139, 92, 246"],
-  [class*="tier-purple"],
-  [data-tier*="purple"] {
-    background: linear-gradient(160deg, rgba(147, 51, 234, 0.35) 0%, #1f2024 65%) !important;
-    border-color: #a855f7 !important;
+  h1, h2, h3, h4, strong, [class*="rating"], [class*="ovr"], [class*="score"] {
+    color: #ffffff !important;
   }
 
-  /* Turn gold/amber card into red */
-  [class*="card"][style*="gold"],
-  [class*="card"][style*="amber"],
-  [class*="card"][style*="251, 191, 36"],
-  [class*="card"][style*="245, 158, 11"],
-  [class*="tier-gold"],
-  [class*="tier-s"],
-  [data-tier*="gold"] {
-    background: linear-gradient(160deg, rgba(220, 38, 38, 0.38) 0%, #1f2024 65%) !important;
-    border-color: #ef4444 !important;
+  p, span, small, label, [class*="muted"], [class*="sub"], [class*="desc"] {
+    color: #e4e4e7 !important;
   }
 
-  /* Hide the horizontal line between bio and IGL / MECH / CLUTCH */
-  [class*="card"] hr,
-  [class*="card"] > div + div[style*="border-top"],
-  [class*="stats-row"],
-  [class*="stat-grid"] {
-    border-top: none !important;
-    border-bottom: none !important;
+  button, .mode-btn, [class*="btn"], input, select {
+    background: #141417 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border-color: #3f3f46 !important;
   }
 
   button.active, .mode-btn.active, #spinBtn, #simBtn, [class*="primary"] {
-    background: linear-gradient(90deg, #dc2626, #ef4444) !important;
+    background: linear-gradient(90deg, #991b1b, #ef4444) !important;
     color: #ffffff !important;
     border-color: #f87171 !important;
   }
+
+  button:hover:not(:disabled), .mode-btn:hover:not(:disabled) {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.35) !important;
+  }
+</style>
 </head>
 <body>
   <div class="container">
