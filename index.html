@@ -5407,13 +5407,13 @@
 </script>
 <script id="multi-year-mode">
   (function () {
-    const CAREER_KEY = "fncs_multi_year_career_v2";
-    const HOF_KEY = "fncs_multi_year_hof_v1";
+    const CAREER_KEY = "fncs_career_multi_year_v3";
+    const HOF_KEY = "fncs_career_hof_v3";
 
     const defaultCareer = {
       year: 1,
       yearsCompleted: 0,
-      globalTitles: 0,
+      globalReachedForYear: false,
       savedForCurrentYear: false
     };
 
@@ -5435,71 +5435,130 @@
     let career = { ...defaultCareer, ...loadJson(CAREER_KEY, defaultCareer) };
     let hallOfFame = loadJson(HOF_KEY, []);
 
-    function collectCurrentRunSnapshot() {
-      const bodyText = (document.body.innerText || "").replace(/\s+/g, " ");
+    function isCareerModeActive() {
+      const text = document.body ? document.body.innerText : "";
+      const hasCareerMarkers =
+        /underdog draft|start season run|new roguelike run|globals ticket|cash cup #1/i.test(text);
 
-      const headingsAndCards = Array.from(
-        document.querySelectorAll("h1, h2, h3, h4, [class*='card'], [class*='slot'], [class*='perk'], [class*='roster']")
-      )
-        .map((el) => (el.innerText || "").trim())
-        .filter((t) => t.length > 0 && t.length < 180);
+      // Check if a mode button explicitly marks Career Mode active
+      const activeEl = document.querySelector(
+        "button.active, .mode-btn.active, [aria-pressed='true'], [data-active='true']"
+      );
+      if (activeEl && /career mode/i.test(activeEl.textContent || "")) {
+        return true;
+      }
+      if (activeEl && /grand finals|solo vs ai|multiplayer|pass & play/i.test(activeEl.textContent || "")) {
+        return false;
+      }
+      return hasCareerMarkers;
+    }
 
+    function isGlobalLanCompletedOrActive() {
+      if (career.globalReachedForYear) return true;
+      const text = (document.body ? document.body.innerText : "").replace(/\s+/g, " ");
+      return /global lan/i.test(text) && /12\s*\/\s*12|event\s*12|final.*globals|globals.*complete|finished/i.test(text);
+    }
+
+    function captureRunSummary() {
+      const bodyText = (document.body ? document.body.innerText : "").replace(/\s+/g, " ");
       const perksMatch = bodyText.match(/(\d+\s*Perks?)/i);
       const finishMatch = bodyText.match(/RUN BEST FINISH[:\s]+([A-Za-z0-9#\-–— ]{1,30})/i);
 
       return {
         id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
         year: career.year,
-        completedAt: new Date().toLocaleDateString(),
-        perksSummary: perksMatch ? perksMatch[1] : "Perks snapshot captured",
-        bestFinish: finishMatch ? finishMatch[1].trim() : "Completed Global LAN",
-        highlights: headingsAndCards.slice(0, 8)
+        savedAt: new Date().toLocaleDateString(),
+        perks: perksMatch ? perksMatch[1] : "Current upgrades kept",
+        finish: finishMatch ? finishMatch[1].trim() : "Global LAN"
       };
     }
 
-    function recordHallOfFameRun(force = false) {
+    function saveToHallOfFame(force = false) {
       if (career.savedForCurrentYear && !force) return;
-
-      const entry = collectCurrentRunSnapshot();
-      hallOfFame.unshift(entry);
+      hallOfFame.unshift(captureRunSummary());
       career.savedForCurrentYear = true;
-      career.globalTitles += 1;
-
       saveJson(HOF_KEY, hallOfFame);
       saveJson(CAREER_KEY, career);
-      renderHud();
-      renderHallOfFame();
+      syncUi();
     }
 
-    function advanceToNextYear() {
+    function keepGoingNextYear() {
+      if (!career.globalReachedForYear) return;
+
       if (!career.savedForCurrentYear) {
-        const entry = collectCurrentRunSnapshot();
-        hallOfFame.unshift(entry);
-        saveJson(HOF_KEY, hallOfFame);
+        hallOfFame.unshift(captureRunSummary());
       }
 
       career.yearsCompleted += 1;
       career.year += 1;
+      career.globalReachedForYear = false;
       career.savedForCurrentYear = false;
-      saveJson(CAREER_KEY, career);
 
-      renderHud();
-      renderHallOfFame();
+      saveJson(HOF_KEY, hallOfFame);
+      saveJson(CAREER_KEY, career);
+      syncUi();
     }
 
-    function ensureUi() {
-      if (!document.getElementById("multiYearHud")) {
-        const hud = document.createElement("div");
-        hud.id = "multiYearHud";
-        hud.style.cssText = [
-          "display:flex",
-          "flex-wrap:wrap",
-          "align-items:center",
-          "justify-content:space-between",
-          "gap:10px",
-          "margin:12px auto",
-          "padding:10px 14px",
-          "max-width:1200px",
+    function findGlobalLanAnchor() {
+      const candidates = Array.from(
+        document.querySelectorAll("section, div, article, main, button")
+      );
+      for (const el of candidates) {
+        if (el.id === "postGlobalsPrompt" || el.id === "careerHofBox") continue;
+        const txt = (el.innerText || "").trim();
+        if (/global lan/i.test(txt) && txt.length < 400 && el.offsetParent !== null) {
+          return el;
+        }
+      }
+      return null;
+    }
+
+    function ensureContainers() {
+      if (!document.getElementById("postGlobalsPrompt")) {
+        const prompt = document.createElement("div");
+        prompt.id = "postGlobalsPrompt";
+        prompt.style.cssText = [
+          "display:none",
+          "margin:14px auto",
+          "padding:14px 16px",
+          "max-width:1100px",
+          "border-radius:10px",
+          "border:1px solid #ef4444",
+          "background:#141418",
+          "color:#ffffff",
+          "font-size:13px"
+        ].join(";");
+
+        prompt.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <strong id="postGlobalsTitle">YEAR ${career.year} — GLOBAL LAN</strong>
+              <div id="postGlobalsStatus" style="opacity:0.85;margin-top:2px;"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="hofSaveBtn" style="padding:7px 12px;border-radius:8px;cursor:pointer;">
+                Save to Hall of Fame
+              </button>
+              <button type="button" id="keepGoingBtn" style="padding:7px 12px;border-radius:8px;cursor:pointer;">
+                Keep Going (Next Year)
+              </button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(prompt);
+
+        document.getElementById("hofSaveBtn").addEventListener("click", () => saveToHallOfFame(true));
+        document.getElementById("keepGoingBtn").addEventListener("click", () => keepGoingNextYear());
+      }
+
+      if (!document.getElementById("careerHofBox")) {
+        const hofBox = document.createElement("section");
+        hofBox.id = "careerHofBox";
+        hofBox.style.cssText = [
+          "display:none",
+          "margin:14px auto",
+          "padding:12px 16px",
+          "max-width:1100px",
           "border-radius:10px",
           "border:1px solid #3f3f46",
           "background:#111114",
@@ -5507,125 +5566,115 @@
           "font-size:13px"
         ].join(";");
 
-        hud.innerHTML = `
-          <div id="multiYearSummary" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="saveHofNowBtn" style="padding:6px 10px;border-radius:8px;cursor:pointer;">
-              Save Run to HoF
-            </button>
-            <button type="button" id="nextYearBtn" style="padding:6px 12px;border-radius:8px;cursor:pointer;">
-              Next Year
-            </button>
-            <button type="button" id="resetCareerYearsBtn" style="padding:6px 10px;border-radius:8px;cursor:pointer;opacity:0.85;">
-              Reset All Years
+        hofBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong id="careerYearBadge">CAREER MODE — YEAR ${career.year} HALL OF FAME</strong>
+            <button type="button" id="clearCareerHofBtn" style="padding:4px 8px;border-radius:6px;cursor:pointer;font-size:12px;">
+              Clear HoF
             </button>
           </div>
+          <div id="careerHofEntries" style="display:grid;gap:8px;"></div>
         `;
+        document.body.appendChild(hofBox);
 
-        const target = document.querySelector("main") || document.body.firstElementChild;
-        if (target && target.parentNode) {
-          target.parentNode.insertBefore(hud, target);
-        } else {
-          document.body.prepend(hud);
-        }
-
-        document.getElementById("saveHofNowBtn").addEventListener("click", () => {
-          recordHallOfFameRun(true);
-        });
-
-        document.getElementById("nextYearBtn").addEventListener("click", () => {
-          advanceToNextYear();
-        });
-
-        document.getElementById("resetCareerYearsBtn").addEventListener("click", () => {
+        document.getElementById("clearCareerHofBtn").addEventListener("click", () => {
           career = { ...defaultCareer };
           hallOfFame = [];
           saveJson(CAREER_KEY, career);
           saveJson(HOF_KEY, hallOfFame);
-          renderHud();
-          renderHallOfFame();
+          syncUi();
         });
       }
+    }
 
-      if (!document.getElementById("multiYearHofPanel")) {
-        const panel = document.createElement("section");
-        panel.id = "multiYearHofPanel";
-        panel.style.cssText = [
-          "margin:14px auto",
-          "padding:12px 16px",
-          "max-width:1200px",
-          "border-radius:10px",
-          "border:1px solid #3f3f46",
-          "background:#111114",
-          "color:#ffffff",
-          "font-size:13px"
-        ].join(";");
-
-        panel.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-            <strong>MULTI-YEAR HALL OF FAME</strong>
-            <span id="hofCountLabel" style="opacity:0.8;">0 Runs</span>
-          </div>
-          <div id="hofListContainer" style="display:grid;gap:8px;"></div>
-        `;
-
-        document.body.appendChild(panel);
+    function positionPromptAfterGlobals(promptEl) {
+      const anchor = findGlobalLanAnchor();
+      if (anchor && anchor.parentNode) {
+        if (anchor.nextElementSibling !== promptEl) {
+          anchor.parentNode.insertBefore(promptEl, anchor.nextSibling);
+        }
       }
-
-      renderHud();
-      renderHallOfFame();
     }
 
-    function renderHud() {
-      const summary = document.getElementById("multiYearSummary");
-      if (!summary) return;
-      summary.innerHTML = `
-        <span><strong>YEAR:</strong> Year ${career.year}</span>
-        <span><strong>COMPLETED:</strong> ${career.yearsCompleted}</span>
-        <span><strong>GLOBAL RUNS LOGGED:</strong> ${hallOfFame.length}</span>
-      `;
-    }
+    function syncUi() {
+      ensureContainers();
 
-    function renderHallOfFame() {
-      const list = document.getElementById("hofListContainer");
-      const countLabel = document.getElementById("hofCountLabel");
-      if (!list || !countLabel) return;
+      const prompt = document.getElementById("postGlobalsPrompt");
+      const hofBox = document.getElementById("careerHofBox");
+      const titleEl = document.getElementById("postGlobalsTitle");
+      const statusEl = document.getElementById("postGlobalsStatus");
+      const keepGoingBtn = document.getElementById("keepGoingBtn");
+      const hofSaveBtn = document.getElementById("hofSaveBtn");
+      const badgeEl = document.getElementById("careerYearBadge");
+      const entriesEl = document.getElementById("careerHofEntries");
 
-      countLabel.textContent = `${hallOfFame.length} ${hallOfFame.length === 1 ? "Run" : "Runs"}`;
+      if (!prompt || !hofBox) return;
 
-      if (!hallOfFame.length) {
-        list.innerHTML = `<div style="opacity:0.75;">No completed Global LAN runs saved yet. Finish Global LAN or click "Save Run to HoF" to record a season.</div>`;
+      const inCareer = isCareerModeActive();
+      if (!inCareer) {
+        prompt.style.display = "none";
+        hofBox.style.display = "none";
         return;
       }
 
-      list.innerHTML = hallOfFame
-        .map(
-          (run) => `
-          <div style="padding:10px 12px;border-radius:8px;border:1px solid #2b2b30;background:#17171c;">
-            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <strong>Year ${run.year} Run</strong>
-              <span style="opacity:0.75;">${run.completedAt}</span>
+      const unlockedNextYear = isGlobalLanCompletedOrActive();
+      positionPromptAfterGlobals(prompt);
+
+      prompt.style.display = unlockedNextYear ? "block" : "none";
+      hofBox.style.display = hallOfFame.length > 0 ? "block" : "none";
+
+      if (titleEl) {
+        titleEl.textContent = `YEAR ${career.year} — GLOBAL LAN COMPLETE`;
+      }
+      if (statusEl) {
+        statusEl.textContent = career.savedForCurrentYear
+          ? `Saved to Hall of Fame. Ready for Year ${career.year + 1} (keeps your roster & upgrades).`
+          : `Save this year's run to the Hall of Fame or keep going into Year ${career.year + 1}.`;
+      }
+      if (keepGoingBtn) {
+        keepGoingBtn.disabled = !unlockedNextYear;
+        keepGoingBtn.textContent = `Keep Going (Year ${career.year + 1})`;
+      }
+      if (hofSaveBtn) {
+        hofSaveBtn.textContent = career.savedForCurrentYear ? "Saved to Hall of Fame" : "Save to Hall of Fame";
+      }
+      if (badgeEl) {
+        badgeEl.textContent = `CAREER MODE (CURRENT YEAR: ${career.year}) — HALL OF FAME`;
+      }
+      if (entriesEl) {
+        entriesEl.innerHTML = hallOfFame
+          .map(
+            (item) => `
+            <div style="padding:8px 12px;border-radius:8px;border:1px solid #2a2a30;background:#17171c;">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <strong>Year ${item.year} — ${item.finish}</strong>
+                <span style="opacity:0.75;">${item.savedAt}</span>
+              </div>
+              <div style="margin-top:3px;opacity:0.88;">${item.perks}</div>
             </div>
-            <div style="margin-top:4px;opacity:0.9;">${run.perksSummary} • ${run.bestFinish}</div>
-          </div>
-        `
-        )
-        .join("");
+          `
+          )
+          .join("");
+      }
     }
 
     document.addEventListener("click", (e) => {
-      const text = ((e.target && e.target.textContent) || "").trim();
-      if (/global lan/i.test(text) || /finish.*globals|end.*season|complete.*globals/i.test(text)) {
-        setTimeout(() => recordHallOfFameRun(false), 150);
+      const txt = ((e.target && e.target.textContent) || "").trim();
+      if (/global lan/i.test(txt) || /simulate.*12|finish.*globals|end.*season/i.test(txt)) {
+        career.globalReachedForYear = true;
+        saveJson(CAREER_KEY, career);
+        setTimeout(syncUi, 120);
+      } else {
+        setTimeout(syncUi, 120);
       }
     });
 
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", ensureUi);
+      document.addEventListener("DOMContentLoaded", syncUi);
     } else {
-      ensureUi();
+      syncUi();
     }
-    setTimeout(ensureUi, 500);
+    setInterval(syncUi, 800);
   })();
 </script>
 </body>
