@@ -873,21 +873,44 @@
     }
     .pvp-header.visible { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   </style>
-  [class*="badge"],
-  [class*="pill"],
-  [class*="tag"],
-  [class*="role"],
-  [class*="region"] {
-    background: transparent !important;
-    background-color: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
+  <style id="theme-rgw">
+  :root {
+    --bg: #141416 !important;
+    --panel: #1f2024 !important;
+    --card: #1f2024 !important;
+    --surface: #282a2f !important;
+    --border: #3b3e46 !important;
+    --accent: #ef4444 !important;
+    --accent-2: #dc2626 !important;
+    --text: #ffffff !important;
+    --muted: #b8bec8 !important;
   }
 
-  [class*="rating"],
-  [class*="ovr"],
-  [class*="score"] {
-    color: #ef4444 !important;
+  body {
+    background: #141416 !important;
+    background-image: radial-gradient(circle at top, #2a2b30 0%, #141416 65%) !important;
+    color: #ffffff !important;
+  }
+
+  .card, .panel, [class*="card"], [class*="panel"], [class*="slot"], [class*="box"], [class*="metric"] {
+    background-color: #1f2024 !important;
+    border-color: #3b3e46 !important;
+  }
+
+  h1, h2, h3, strong, [class*="rating"], [class*="ovr"], [class*="score"] {
+    color: #ffffff !important;
+  }
+
+  button, .mode-btn, [class*="btn"] {
+    background: #2b2d33 !important;
+    color: #ffffff !important;
+    border-color: #464952 !important;
+  }
+
+  button.active, .mode-btn.active, #spinBtn, #simBtn, [class*="primary"] {
+    background: linear-gradient(90deg, #dc2626, #ef4444) !important;
+    color: #ffffff !important;
+    border-color: #f87171 !important;
   }
 </style>
 </head>
