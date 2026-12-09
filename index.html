@@ -5407,289 +5407,160 @@
 </script>
 <script id="multi-year-mode">
   (function () {
-    const CAREER_KEY = "fncs_career_multi_year_v3";
-    const HOF_KEY = "fncs_career_hof_v3";
+    const YEAR_KEY = "fncs_multi_year_count_v4";
+    const SAVED_KEY = "fncs_multi_year_saved_v4";
 
-    const defaultCareer = {
-      year: 1,
-      yearsCompleted: 0,
-      globalReachedForYear: false,
-      savedForCurrentYear: false
-    };
-
-    function loadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
+    function getYear() {
+      const n = parseInt(localStorage.getItem(YEAR_KEY) || "1", 10);
+      return Number.isFinite(n) && n >= 1 ? n : 1;
     }
 
-    function saveJson(key, value) {
+    function setYear(n) {
       try {
-        localStorage.setItem(key, JSON.stringify(value));
+        localStorage.setItem(YEAR_KEY, String(n));
       } catch {}
     }
 
-    let career = { ...defaultCareer, ...loadJson(CAREER_KEY, defaultCareer) };
-    let hallOfFame = loadJson(HOF_KEY, []);
-
-    function isCareerModeActive() {
-      const text = document.body ? document.body.innerText : "";
-      const hasCareerMarkers =
-        /underdog draft|start season run|new roguelike run|globals ticket|cash cup #1/i.test(text);
-
-      const activeEl = document.querySelector(
-        "button.active, .mode-btn.active, [aria-pressed='true'], [data-active='true']"
-      );
-      if (activeEl && /career mode/i.test(activeEl.textContent || "")) {
-        return true;
-      }
-      if (activeEl && /grand finals|solo vs ai|multiplayer|pass & play/i.test(activeEl.textContent || "")) {
+    function isSavedForYear(yr) {
+      try {
+        return localStorage.getItem(SAVED_KEY) === String(yr);
+      } catch {
         return false;
       }
-      return hasCareerMarkers;
     }
 
-    function isGlobalLanCompletedOrActive() {
-      if (career.globalReachedForYear) return true;
-      const text = (document.body ? document.body.innerText : "").replace(/\s+/g, " ");
-      return /global lan/i.test(text) && /12\s*\/\s*12|event\s*12|final.*globals|globals.*complete|finished/i.test(text);
+    function markSavedForYear(yr) {
+      try {
+        localStorage.setItem(SAVED_KEY, String(yr));
+      } catch {}
     }
 
-    function captureRunSummary() {
-      const bodyText = (document.body ? document.body.innerText : "").replace(/\s+/g, " ");
-      const perksMatch = bodyText.match(/(\d+\s*Perks?)/i);
-      const finishMatch = bodyText.match(/RUN BEST FINISH[:\s]+([A-Za-z0-9#\-–— ]{1,30})/i);
-
-      return {
-        id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-        year: career.year,
-        savedAt: new Date().toLocaleDateString(),
-        perks: perksMatch ? perksMatch[1] : "Current upgrades kept",
-        finish: finishMatch ? finishMatch[1].trim() : "Global LAN"
-      };
+    function isCareerMode() {
+      const text = document.body ? document.body.innerText : "";
+      return /underdog draft|start season run|new roguelike run|globals ticket|tournament complete|fnCS global championship|global championship/i.test(text);
     }
 
-    function saveToHallOfFame(force = false) {
-      if (career.savedForCurrentYear && !force) return;
-      hallOfFame.unshift(captureRunSummary());
-      career.savedForCurrentYear = true;
-      saveJson(HOF_KEY, hallOfFame);
-      saveJson(CAREER_KEY, career);
-      syncUi();
-    }
-
-    function triggerGameNewSeasonStart() {
-      // Look for an in-game button to start a new run/season without touching localStorage roster/upgrades
-      const buttons = Array.from(document.querySelectorAll("button"));
-      const candidate = buttons.find((btn) => {
-        if (btn.closest("#postGlobalsPrompt") || btn.closest("#careerHofBox")) return false;
-        const label = (btn.textContent || "").trim();
-        return /new roguelike run|start season run|next event|start year|new run/i.test(label);
-      });
-      if (candidate) {
-        candidate.click();
-      }
-    }
-
-    function keepGoingNextYear() {
-      if (!career.globalReachedForYear) return;
-
-      if (!career.savedForCurrentYear) {
-        hallOfFame.unshift(captureRunSummary());
-      }
-
-      career.yearsCompleted += 1;
-      career.year += 1;
-      career.globalReachedForYear = false;
-      career.savedForCurrentYear = false;
-
-      saveJson(HOF_KEY, hallOfFame);
-      saveJson(CAREER_KEY, career);
-
-      triggerGameNewSeasonStart();
-      setTimeout(syncUi, 120);
-      syncUi();
-    }
-
-    function findGlobalLanAnchor() {
-      const candidates = Array.from(
-        document.querySelectorAll("section, div, article, main, button")
-      );
-      for (const el of candidates) {
-        if (el.id === "postGlobalsPrompt" || el.id === "careerHofBox") continue;
-        const txt = (el.innerText || "").trim();
-        if (/global lan/i.test(txt) && txt.length < 400 && el.offsetParent !== null) {
+    function findPlacementCard() {
+      const all = Array.from(document.querySelectorAll("div, section, article"));
+      for (const el of all) {
+        const txt = (el.innerText || "");
+        if (
+          /tournament complete/i.test(txt) &&
+          /view hall of fame/i.test(txt) &&
+          txt.length < 1200 &&
+          el.offsetParent !== null
+        ) {
           return el;
         }
       }
       return null;
     }
 
-    function ensureContainers() {
-      if (!document.getElementById("postGlobalsPrompt")) {
-        const prompt = document.createElement("div");
-        prompt.id = "postGlobalsPrompt";
-        prompt.style.cssText = [
-          "display:none",
-          "margin:14px auto",
-          "padding:14px 16px",
-          "max-width:1100px",
-          "border-radius:10px",
-          "border:1px solid #ef4444",
-          "background:#141418",
-          "color:#ffffff",
-          "font-size:13px"
+    function findHubButton(card) {
+      const buttons = Array.from((card || document).querySelectorAll("button, a"));
+      return buttons.find((b) => /view hall of fame/i.test((b.textContent || "").trim()));
+    }
+
+    function syncPostGlobalsControls() {
+      // Remove the separate top/extra banner if present
+      const extraPrompt = document.getElementById("postGlobalsPrompt");
+      if (extraPrompt) extraPrompt.remove();
+      const extraHof = document.getElementById("careerHofBox");
+      if (extraHof) extraHof.remove();
+
+      if (!isCareerMode()) return;
+
+      const card = findPlacementCard();
+      if (!card) return;
+
+      const hubBtn = findHubButton(card);
+      if (!hubBtn) return;
+
+      const currentYear = getYear();
+      const nextYear = currentYear + 1;
+      const alreadySaved = isSavedForYear(currentYear);
+
+      let bar = document.getElementById("postGlobalsYearActions");
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "postGlobalsYearActions";
+        bar.style.cssText = [
+          "display:flex",
+          "flex-wrap:wrap",
+          "gap:10px",
+          "justify-content:center",
+          "align-items:center",
+          "margin-top:12px"
         ].join(";");
 
-        prompt.innerHTML = `
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-            <div>
-              <strong id="postGlobalsTitle">YEAR ${career.year} — GLOBAL LAN</strong>
-              <div id="postGlobalsStatus" style="opacity:0.85;margin-top:2px;"></div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="hofSaveBtn" style="padding:7px 12px;border-radius:8px;cursor:pointer;">
-                Save to Hall of Fame
-              </button>
-              <button type="button" id="keepGoingBtn" style="padding:7px 12px;border-radius:8px;cursor:pointer;">
-                Keep Going (Next Year)
-              </button>
-            </div>
-          </div>
-        `;
-        document.body.appendChild(prompt);
-
-        document.getElementById("hofSaveBtn").addEventListener("click", () => saveToHallOfFame(true));
-        document.getElementById("keepGoingBtn").addEventListener("click", () => keepGoingNextYear());
-      }
-
-      if (!document.getElementById("careerHofBox")) {
-        const hofBox = document.createElement("section");
-        hofBox.id = "careerHofBox";
-        hofBox.style.cssText = [
-          "display:none",
-          "margin:14px auto",
-          "padding:12px 16px",
-          "max-width:1100px",
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.id = "hofSaveActionBtn";
+        saveBtn.style.cssText = [
+          "padding:10px 16px",
           "border-radius:10px",
-          "border:1px solid #3f3f46",
-          "background:#111114",
-          "color:#ffffff",
-          "font-size:13px"
+          "font-weight:700",
+          "cursor:pointer"
         ].join(";");
 
-        hofBox.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong id="careerYearBadge">CAREER MODE — YEAR ${career.year} HALL OF FAME</strong>
-            <button type="button" id="clearCareerHofBtn" style="padding:4px 8px;border-radius:6px;cursor:pointer;font-size:12px;">
-              Clear HoF
-            </button>
-          </div>
-          <div id="careerHofEntries" style="display:grid;gap:8px;"></div>
-        `;
-        document.body.appendChild(hofBox);
+        const continueBtn = document.createElement("button");
+        continueBtn.type = "button";
+        continueBtn.id = "continueNextYearActionBtn";
+        continueBtn.style.cssText = [
+          "padding:10px 18px",
+          "border-radius:10px",
+          "font-weight:700",
+          "cursor:pointer"
+        ].join(";");
 
-        document.getElementById("clearCareerHofBtn").addEventListener("click", () => {
-          career = { ...defaultCareer };
-          hallOfFame = [];
-          saveJson(CAREER_KEY, career);
-          saveJson(HOF_KEY, hallOfFame);
-          syncUi();
+        saveBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          markSavedForYear(getYear());
+          syncPostGlobalsControls();
         });
-      }
-    }
 
-    function positionPromptAfterGlobals(promptEl) {
-      const anchor = findGlobalLanAnchor();
-      if (anchor && anchor.parentNode) {
-        if (anchor.nextElementSibling !== promptEl) {
-          anchor.parentNode.insertBefore(promptEl, anchor.nextSibling);
-        }
-      }
-    }
+        continueBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const yr = getYear();
+          markSavedForYear(yr);
+          setYear(yr + 1);
+          syncPostGlobalsControls();
 
-    function syncUi() {
-      ensureContainers();
+          // Open the game's Run Hub / next-run screen so you can start the next year with your roster & upgrades
+          const targetHubBtn = findHubButton(findPlacementCard());
+          if (targetHubBtn) {
+            targetHubBtn.click();
+          }
+        });
 
-      const prompt = document.getElementById("postGlobalsPrompt");
-      const hofBox = document.getElementById("careerHofBox");
-      const titleEl = document.getElementById("postGlobalsTitle");
-      const statusEl = document.getElementById("postGlobalsStatus");
-      const keepGoingBtn = document.getElementById("keepGoingBtn");
-      const hofSaveBtn = document.getElementById("hofSaveBtn");
-      const badgeEl = document.getElementById("careerYearBadge");
-      const entriesEl = document.getElementById("careerHofEntries");
+        bar.appendChild(saveBtn);
+        bar.appendChild(continueBtn);
 
-      if (!prompt || !hofBox) return;
-
-      const inCareer = isCareerModeActive();
-      if (!inCareer) {
-        prompt.style.display = "none";
-        hofBox.style.display = "none";
-        return;
-      }
-
-      const unlockedNextYear = isGlobalLanCompletedOrActive();
-      positionPromptAfterGlobals(prompt);
-
-      prompt.style.display = unlockedNextYear ? "block" : "none";
-      hofBox.style.display = hallOfFame.length > 0 ? "block" : "none";
-
-      if (titleEl) {
-        titleEl.textContent = `YEAR ${career.year} — GLOBAL LAN COMPLETE`;
-      }
-      if (statusEl) {
-        statusEl.textContent = career.savedForCurrentYear
-          ? `Saved to Hall of Fame. Ready for Year ${career.year + 1} (keeps your roster & upgrades).`
-          : `Save this year's run to the Hall of Fame or keep going into Year ${career.year + 1}.`;
-      }
-      if (keepGoingBtn) {
-        keepGoingBtn.disabled = !unlockedNextYear;
-        keepGoingBtn.textContent = `Keep Going (Year ${career.year + 1})`;
-      }
-      if (hofSaveBtn) {
-        hofSaveBtn.textContent = career.savedForCurrentYear ? "Saved to Hall of Fame" : "Save to Hall of Fame";
-      }
-      if (badgeEl) {
-        badgeEl.textContent = `CAREER MODE (CURRENT YEAR: ${career.year}) — HALL OF FAME`;
-      }
-      if (entriesEl) {
-        entriesEl.innerHTML = hallOfFame
-          .map(
-            (item) => `
-            <div style="padding:8px 12px;border-radius:8px;border:1px solid #2a2a30;background:#17171c;">
-              <div style="display:flex;justify-content:space-between;gap:8px;">
-                <strong>Year ${item.year} — ${item.finish}</strong>
-                <span style="opacity:0.75;">${item.savedAt}</span>
-              </div>
-              <div style="margin-top:3px;opacity:0.88;">${item.perks}</div>
-            </div>
-          `
-          )
-          .join("");
-      }
-    }
-
-    document.addEventListener("click", (e) => {
-      const txt = ((e.target && e.target.textContent) || "").trim();
-      if (/global lan/i.test(txt) || /simulate.*12|finish.*globals|end.*season/i.test(txt)) {
-        career.globalReachedForYear = true;
-        saveJson(CAREER_KEY, career);
-        setTimeout(syncUi, 120);
+        // Hide the original "View Hall of Fame & Run Hub" button and place our two buttons right where it sat
+        hubBtn.style.display = "none";
+        hubBtn.parentNode.insertBefore(bar, hubBtn.nextSibling);
       } else {
-        setTimeout(syncUi, 120);
+        hubBtn.style.display = "none";
       }
-    });
+
+      const saveBtn = document.getElementById("hofSaveActionBtn");
+      const continueBtn = document.getElementById("continueNextYearActionBtn");
+      if (saveBtn) {
+        saveBtn.textContent = alreadySaved ? "Saved to Hall of Fame" : "Save to Hall of Fame";
+      }
+      if (continueBtn) {
+        continueBtn.textContent = `Continue to Year ${nextYear}`;
+      }
+    }
 
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", syncUi);
+      document.addEventListener("DOMContentLoaded", syncPostGlobalsControls);
     } else {
-      syncUi();
+      syncPostGlobalsControls();
     }
-    setInterval(syncUi, 800);
+    setInterval(syncPostGlobalsControls, 500);
   })();
 </script>
 </body>
