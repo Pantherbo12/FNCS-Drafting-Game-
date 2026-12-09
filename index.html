@@ -873,15 +873,12 @@
     }
     .pvp-header.visible { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   </style>
-  <style id="theme-rgw">
   :root {
     --bg: #141416 !important;
     --panel: #1f2024 !important;
     --card: #1f2024 !important;
     --surface: #282a2f !important;
     --border: #3b3e46 !important;
-    --accent: #ef4444 !important;
-    --accent-2: #dc2626 !important;
     --text: #ffffff !important;
     --muted: #b8bec8 !important;
   }
@@ -892,19 +889,45 @@
     color: #ffffff !important;
   }
 
-  .card, .panel, [class*="card"], [class*="panel"], [class*="slot"], [class*="box"], [class*="metric"] {
-    background-color: #1f2024 !important;
-    border-color: #3b3e46 !important;
+  /* Keep blue card blue */
+  [class*="card"][style*="blue"],
+  [class*="card"][style*="56, 189, 248"],
+  [class*="card"][style*="59, 130, 246"],
+  [class*="tier-blue"],
+  [data-tier*="blue"] {
+    background: linear-gradient(160deg, rgba(37, 99, 235, 0.35) 0%, #1f2024 65%) !important;
+    border-color: #3b82f6 !important;
   }
 
-  h1, h2, h3, strong, [class*="rating"], [class*="ovr"], [class*="score"] {
-    color: #ffffff !important;
+  /* Keep purple card purple */
+  [class*="card"][style*="purple"],
+  [class*="card"][style*="168, 85, 247"],
+  [class*="card"][style*="139, 92, 246"],
+  [class*="tier-purple"],
+  [data-tier*="purple"] {
+    background: linear-gradient(160deg, rgba(147, 51, 234, 0.35) 0%, #1f2024 65%) !important;
+    border-color: #a855f7 !important;
   }
 
-  button, .mode-btn, [class*="btn"] {
-    background: #2b2d33 !important;
-    color: #ffffff !important;
-    border-color: #464952 !important;
+  /* Turn gold/amber card into red */
+  [class*="card"][style*="gold"],
+  [class*="card"][style*="amber"],
+  [class*="card"][style*="251, 191, 36"],
+  [class*="card"][style*="245, 158, 11"],
+  [class*="tier-gold"],
+  [class*="tier-s"],
+  [data-tier*="gold"] {
+    background: linear-gradient(160deg, rgba(220, 38, 38, 0.38) 0%, #1f2024 65%) !important;
+    border-color: #ef4444 !important;
+  }
+
+  /* Hide the horizontal line between bio and IGL / MECH / CLUTCH */
+  [class*="card"] hr,
+  [class*="card"] > div + div[style*="border-top"],
+  [class*="stats-row"],
+  [class*="stat-grid"] {
+    border-top: none !important;
+    border-bottom: none !important;
   }
 
   button.active, .mode-btn.active, #spinBtn, #simBtn, [class*="primary"] {
@@ -912,7 +935,6 @@
     color: #ffffff !important;
     border-color: #f87171 !important;
   }
-</style>
 </head>
 <body>
   <div class="container">
