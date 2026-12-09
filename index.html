@@ -5386,5 +5386,24 @@
     initHumanDraftState(1, ["You"]);
     updateUI();
   </script>
+  <script>
+  (function () {
+    function renamePassAndPlay() {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.nodeValue && node.nodeValue.includes("Pass & Play")) {
+          node.nodeValue = node.nodeValue.replace(/Pass & Play/g, "Multiplayer");
+        }
+      }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", renamePassAndPlay);
+    } else {
+      renamePassAndPlay();
+    }
+    setTimeout(renamePassAndPlay, 500);
+  })();
+</script>
 </body>
 </html>
