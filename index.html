@@ -5440,7 +5440,6 @@
       const hasCareerMarkers =
         /underdog draft|start season run|new roguelike run|globals ticket|cash cup #1/i.test(text);
 
-      // Check if a mode button explicitly marks Career Mode active
       const activeEl = document.querySelector(
         "button.active, .mode-btn.active, [aria-pressed='true'], [data-active='true']"
       );
@@ -5482,6 +5481,19 @@
       syncUi();
     }
 
+    function triggerGameNewSeasonStart() {
+      // Look for an in-game button to start a new run/season without touching localStorage roster/upgrades
+      const buttons = Array.from(document.querySelectorAll("button"));
+      const candidate = buttons.find((btn) => {
+        if (btn.closest("#postGlobalsPrompt") || btn.closest("#careerHofBox")) return false;
+        const label = (btn.textContent || "").trim();
+        return /new roguelike run|start season run|next event|start year|new run/i.test(label);
+      });
+      if (candidate) {
+        candidate.click();
+      }
+    }
+
     function keepGoingNextYear() {
       if (!career.globalReachedForYear) return;
 
@@ -5496,6 +5508,9 @@
 
       saveJson(HOF_KEY, hallOfFame);
       saveJson(CAREER_KEY, career);
+
+      triggerGameNewSeasonStart();
+      setTimeout(syncUi, 120);
       syncUi();
     }
 
