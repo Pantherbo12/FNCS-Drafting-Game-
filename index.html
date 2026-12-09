@@ -5405,130 +5405,259 @@
     setTimeout(renamePassAndPlay, 500);
   })();
 </script>
-  <script id="multi-year-mode">
+ <script id="multi-year-mode">
   (function () {
-    const STORAGE_KEY = "fncs_multi_year_state_v1";
+    const CAREER_KEY = "fncs_multi_year_career_v2";
+    const HOF_KEY = "fncs_multi_year_hof_v1";
 
-    const defaultState = {
+    const defaultCareer = {
       year: 1,
       yearsCompleted: 0,
       globalTitles: 0,
-      history: []
+      savedForCurrentYear: false
     };
 
-    function loadState() {
+    function loadJson(key, fallback) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
       } catch {
-        return { ...defaultState };
+        return fallback;
       }
     }
 
-    function saveState(state) {
+    function saveJson(key, value) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(key, JSON.stringify(value));
       } catch {}
     }
 
-    let career = loadState();
+    let career = { ...defaultCareer, ...loadJson(CAREER_KEY, defaultCareer) };
+    let hallOfFame = loadJson(HOF_KEY, []);
 
-    function ensureHud() {
-      if (document.getElementById("multiYearHud")) return;
+    function collectCurrentRunSnapshot() {
+      const bodyText = (document.body.innerText || "").replace(/\s+/g, " ");
 
-      const hud = document.createElement("div");
-      hud.id = "multiYearHud";
-      hud.style.cssText = [
-        "display:flex",
-        "flex-wrap:wrap",
-        "align-items:center",
-        "justify-content:space-between",
-        "gap:10px",
-        "margin:12px auto",
-        "padding:10px 14px",
-        "max-width:1200px",
-        "border-radius:10px",
-        "border:1px solid #3f3f46",
-        "background:#111114",
-        "color:#ffffff",
-        "font-size:13px"
-      ].join(";");
+      // Try to grab visible roster / drafted slots / perks text if present on screen
+      const headingsAndCards = Array.from(
+        document.querySelectorAll("h1, h2, h3, h4, [class*='card'], [class*='slot'], [class*='perk'], [class*='roster']")
+      )
+        .map((el) => (el.innerText || "").trim())
+        .filter((t) => t.length > 0 && t.length < 180);
 
-      hud.innerHTML = `
-        <div id="multiYearSummary" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="nextYearBtn" style="padding:6px 12px;border-radius:8px;cursor:pointer;">
-            Advance to Year <span id="nextYearNum">${career.year + 1}</span>
-          </button>
-          <button type="button" id="resetCareerYearsBtn" style="padding:6px 10px;border-radius:8px;cursor:pointer;opacity:0.85;">
-            Reset Years
-          </button>
-        </div>
-      `;
+      const perksMatch = bodyText.match(/(\d+\s*Perks?)/i);
+      const finishMatch = bodyText.match(/RUN BEST FINISH[:\s]+([A-Za-z0-9#\-–— ]{1,30})/i);
 
-      const target = document.querySelector("main") || document.body.firstElementChild;
-      if (target && target.parentNode) {
-        target.parentNode.insertBefore(hud, target);
-      } else {
-        document.body.prepend(hud);
+      return {
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        year: career.year,
+        completedAt: new Date().toLocaleDateString(),
+        perksSummary: perksMatch ? perksMatch[1] : "Perks snapshot captured",
+        bestFinish: finishMatch ? finishMatch[1].trim() : "Completed Global LAN",
+        highlights: headingsAndCards.slice(0, 8)
+      };
+    }
+
+    function recordHallOfFameRun(force = false) {
+      if (career.savedForCurrentYear && !force) return;
+
+      const entry = collectCurrentRunSnapshot();
+      hallOfFame.unshift(entry);
+      career.savedForCurrentYear = true;
+      career.globalTitles += 1;
+
+      saveJson(HOF_KEY, hallOfFame);
+      saveJson(CAREER_KEY, career);
+      renderHud();
+      renderHallOfFame();
+    }
+
+    function resetRunStateCompletely() {
+      // Clear game/roguelike/draft keys in localStorage while preserving our multi-year & HoF records
+      try {
+        const keysToRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k) continue;
+          if (k === CAREER_KEY || k === HOF_KEY) continue;
+          if (/fncs|draft|rogue|run|career|roster|perk|slot|save|state/i.test(k)) {
+            keysToRemove.push(k);
+          }
+        }
+        keysToRemove.forEach((k) => localStorage.removeItem(k));
+      } catch {}
+
+      // Click any reset / new run buttons in the app so in-memory state resets cleanly
+      const resetButtons = Array.from(document.querySelectorAll("button")).filter((btn) => {
+        const txt = (btn.textContent || "").trim();
+        return /new roguelike run|reset draft|reset run|start over/i.test(txt);
+      });
+
+      resetButtons.forEach((btn) => {
+        try {
+          btn.click();
+        } catch {}
+      });
+    }
+
+    function advanceToNextYear() {
+      // Save this year's run to Hall of Fame if not already saved
+      if (!career.savedForCurrentYear) {
+        const entry = collectCurrentRunSnapshot();
+        hallOfFame.unshift(entry);
+        saveJson(HOF_KEY, hallOfFame);
       }
 
-      document.getElementById("nextYearBtn").addEventListener("click", () => {
-        career.yearsCompleted += 1;
-        career.year += 1;
-        career.history.push({
-          yearCompleted: career.yearsCompleted,
-          timestamp: new Date().toISOString()
+      career.yearsCompleted += 1;
+      career.year += 1;
+      career.savedForCurrentYear = false;
+      saveJson(CAREER_KEY, career);
+
+      resetRunStateCompletely();
+      renderHud();
+      renderHallOfFame();
+    }
+
+    function ensureUi() {
+      if (!document.getElementById("multiYearHud")) {
+        const hud = document.createElement("div");
+        hud.id = "multiYearHud";
+        hud.style.cssText = [
+          "display:flex",
+          "flex-wrap:wrap",
+          "align-items:center",
+          "justify-content:space-between",
+          "gap:10px",
+          "margin:12px auto",
+          "padding:10px 14px",
+          "max-width:1200px",
+          "border-radius:10px",
+          "border:1px solid #3f3f46",
+          "background:#111114",
+          "color:#ffffff",
+          "font-size:13px"
+        ].join(";");
+
+        hud.innerHTML = `
+          <div id="multiYearSummary" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="saveHofNowBtn" style="padding:6px 10px;border-radius:8px;cursor:pointer;">
+              Save Run to HoF
+            </button>
+            <button type="button" id="nextYearBtn" style="padding:6px 12px;border-radius:8px;cursor:pointer;">
+              Next Year (Reset Roster &amp; Upgrades)
+            </button>
+            <button type="button" id="resetCareerYearsBtn" style="padding:6px 10px;border-radius:8px;cursor:pointer;opacity:0.85;">
+              Reset All Years
+            </button>
+          </div>
+        `;
+
+        const target = document.querySelector("main") || document.body.firstElementChild;
+        if (target && target.parentNode) {
+          target.parentNode.insertBefore(hud, target);
+        } else {
+          document.body.prepend(hud);
+        }
+
+        document.getElementById("saveHofNowBtn").addEventListener("click", () => {
+          recordHallOfFameRun(true);
         });
-        saveState(career);
-        renderHud();
 
-        // Click reset/new run button if present so event #1 can be played again in the new year
-        const resetCandidates = Array.from(document.querySelectorAll("button"));
-        const newRunBtn = resetCandidates.find((b) =>
-          /new roguelike run|reset draft/i.test(b.textContent || "")
-        );
-        if (newRunBtn) newRunBtn.click();
-      });
+        document.getElementById("nextYearBtn").addEventListener("click", () => {
+          advanceToNextYear();
+        });
 
-      document.getElementById("resetCareerYearsBtn").addEventListener("click", () => {
-        career = { ...defaultState };
-        saveState(career);
-        renderHud();
-      });
+        document.getElementById("resetCareerYearsBtn").addEventListener("click", () => {
+          career = { ...defaultCareer };
+          hallOfFame = [];
+          saveJson(CAREER_KEY, career);
+          saveJson(HOF_KEY, hallOfFame);
+          renderHud();
+          renderHallOfFame();
+        });
+      }
+
+      if (!document.getElementById("multiYearHofPanel")) {
+        const panel = document.createElement("section");
+        panel.id = "multiYearHofPanel";
+        panel.style.cssText = [
+          "margin:14px auto",
+          "padding:12px 16px",
+          "max-width:1200px",
+          "border-radius:10px",
+          "border:1px solid #3f3f46",
+          "background:#111114",
+          "color:#ffffff",
+          "font-size:13px"
+        ].join(";");
+
+        panel.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <strong>MULTI-YEAR HALL OF FAME</strong>
+            <span id="hofCountLabel" style="opacity:0.8;">0 Runs</span>
+          </div>
+          <div id="hofListContainer" style="display:grid;gap:8px;"></div>
+        `;
+
+        document.body.appendChild(panel);
+      }
 
       renderHud();
+      renderHallOfFame();
     }
 
     function renderHud() {
       const summary = document.getElementById("multiYearSummary");
-      const nextYearNum = document.getElementById("nextYearNum");
-      if (!summary || !nextYearNum) return;
-
+      if (!summary) return;
       summary.innerHTML = `
-        <span><strong>CAREER YEAR:</strong> Year ${career.year}</span>
-        <span><strong>SEASONS COMPLETED:</strong> ${career.yearsCompleted}</span>
-        <span><strong>GLOBAL TITLES:</strong> ${career.globalTitles}</span>
+        <span><strong>YEAR:</strong> Year ${career.year}</span>
+        <span><strong>COMPLETED:</strong> ${career.yearsCompleted}</span>
+        <span><strong>GLOBAL RUNS LOGGED:</strong> ${hallOfFame.length}</span>
       `;
-      nextYearNum.textContent = String(career.year + 1);
     }
 
-    // Detect when Global LAN (#12) is clicked/selected so users can easily roll into the next year
+    function renderHallOfFame() {
+      const list = document.getElementById("hofListContainer");
+      const countLabel = document.getElementById("hofCountLabel");
+      if (!list || !countLabel) return;
+
+      countLabel.textContent = `${hallOfFame.length} ${hallOfFame.length === 1 ? "Run" : "Runs"}`;
+
+      if (!hallOfFame.length) {
+        list.innerHTML = `<div style="opacity:0.75;">No completed Global LAN runs saved yet. Finish Global LAN or click "Save Run to HoF" to record a season.</div>`;
+        return;
+      }
+
+      list.innerHTML = hallOfFame
+        .map(
+          (run) => `
+          <div style="padding:10px 12px;border-radius:8px;border:1px solid #2b2b30;background:#17171c;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>Year ${run.year} Run</strong>
+              <span style="opacity:0.75;">${run.completedAt}</span>
+            </div>
+            <div style="margin-top:4px;opacity:0.9;">${run.perksSummary} • ${run.bestFinish}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    // Automatically save to Hall of Fame when Global LAN (#12) is clicked/completed
     document.addEventListener("click", (e) => {
-      const clickedText = (e.target && e.target.textContent) || "";
-      if (/global lan/i.test(clickedText)) {
-        career.globalTitles += 1;
-        saveState(career);
-        renderHud();
+      const text = ((e.target && e.target.textContent) || "").trim();
+      if (/global lan/i.test(text) || /finish.*globals|end.*season|complete.*globals/i.test(text)) {
+        setTimeout(() => recordHallOfFameRun(false), 150);
       }
     });
 
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", ensureHud);
+      document.addEventListener("DOMContentLoaded", ensureUi);
     } else {
-      ensureHud();
+      ensureUi();
     }
-    setTimeout(ensureHud, 500);
+    setTimeout(ensureUi, 500);
   })();
 </script>
 </body>
