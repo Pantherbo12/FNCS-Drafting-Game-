@@ -5139,26 +5139,29 @@
 
       careerState.eventIndex += 1;
       careerActiveEvent = null;
-
-      // Check if this was the FNCS Global Championship Finale
+// Check if this was the FNCS Global Championship Finale
       if (ev.type === "globals") {
+        const currentYear = careerState.year || 1;
         careerState.seasonCompleted = true;
         careerState.globalsFinish = rank;
+        careerState.savedCurrentYearToHof = false;
         const outcomeStr = won
-          ? `FNCS Global Championship Champions (#1 • ${userTeam.pts} pts)`
-          : `FNCS Global Championship #${rank} Finish (${userTeam.pts} pts)`;
-        recordRunInHallOfFame(outcomeStr, won);
+          ? `Year ${currentYear} — FNCS Global Championship Champions (#1 • ${userTeam.pts} pts)`
+          : `Year ${currentYear} — FNCS Global Championship #${rank} Finish (${userTeam.pts} pts)`;
 
         careerLastPostReport = {
-          title: won ? "FNCS WORLD CHAMPIONS! (#1 LAN)" : `#${rank} Place at FNCS Global Championship`,
+          isGlobalsFinale: true,
+          globalsOutcomeStr: outcomeStr,
+          globalsWon: won,
+          title: won ? `YEAR ${currentYear} FNCS WORLD CHAMPIONS! (#1 LAN)` : `Year ${currentYear} — #${rank} Place at FNCS Global Championship`,
           subtitle: `${roundTitle} • Drop Spot: ${userTeam.poi.name}`,
           rank,
           pts: userTeam.pts,
           wins: userTeam.wins,
           rewardTier: "Hall of Fame",
           qualMessage: won
-            ? "TROPHY UNLOCKED! Your trio and perks have been enshrined in the Career Hall of Fame as World Champions!"
-            : `Run Complete! Your #${rank} Global Championship finish has been archived in the Career Hall of Fame.`,
+            ? `TROPHY UNLOCKED! Save Year ${currentYear} to the Career Hall of Fame or continue to Year ${currentYear + 1} with your trio and perks!`
+            : `Year ${currentYear} Complete! Save this run to the Career Hall of Fame or continue to Year ${currentYear + 1} with your current trio and perks.`,
           cards: [],
           afterPickAction: () => {
             careerLastPostReport = null;
@@ -5170,7 +5173,6 @@
         renderCareerAll();
         return;
       }
-
       const draftPool = generateRoguelikeUpgradeCards(rank);
       let qualBannerText = "";
       if (qualifiedNow) {
@@ -5278,16 +5280,66 @@
           addCareerLog("Skipped post-tournament Roguelike Upgrade Card.", "SKIP");
           r.afterPickAction();
         };
-      } else {
+     } else {
         cRogueDraftSection.style.display = "none";
         cPostDirectContinueWrap.style.display = "block";
-        cPostContinueBtn.textContent = careerState.seasonCompleted
-          ? "View Hall of Fame & Run Hub"
-          : (careerEventRoundIdx === 0 && careerActiveEvent ? `Pick Drop Spot for ${careerActiveEvent.name} Grand Finals` : "Continue to Run Hub");
-        cPostContinueBtn.onclick = r.afterPickAction;
+
+        let postHofBtn = document.getElementById("cPostSaveHofBtn");
+        if (r.isGlobalsFinale || careerState.seasonCompleted) {
+          const currentYear = careerState.year || 1;
+          const nextYear = currentYear + 1;
+
+          if (!postHofBtn) {
+            postHofBtn = document.createElement("button");
+            postHofBtn.id = "cPostSaveHofBtn";
+            postHofBtn.type = "button";
+            postHofBtn.className = cPostContinueBtn.className;
+            postHofBtn.style.marginRight = "10px";
+            cPostContinueBtn.parentNode.insertBefore(postHofBtn, cPostContinueBtn);
+          }
+
+          postHofBtn.style.display = "inline-block";
+          postHofBtn.disabled = Boolean(careerState.savedCurrentYearToHof);
+          postHofBtn.textContent = careerState.savedCurrentYearToHof
+            ? `Saved Year ${currentYear} to Hall of Fame`
+            : "Save to Hall of Fame";
+          postHofBtn.onclick = () => {
+            if (careerState.savedCurrentYearToHof) return;
+            const label = r.globalsOutcomeStr || `Year ${currentYear} — Globals LAN #${careerState.globalsFinish || r.rank}`;
+            recordRunInHallOfFame(label, Boolean(r.globalsWon || careerState.globalsFinish === 1));
+            careerState.savedCurrentYearToHof = true;
+            saveCareerState();
+            renderPostTourneyScreen();
+            renderCareerAll();
+          };
+
+          cPostContinueBtn.textContent = `Continue to Year ${nextYear}`;
+          cPostContinueBtn.onclick = () => {
+            careerState.year = nextYear;
+            careerState.eventIndex = 0;
+            careerState.seasonCompleted = false;
+            careerState.qualifiedForGlobals = false;
+            careerState.globalsFinish = null;
+            careerState.qualifiedTrios = [];
+            careerState.aiPool = [];
+            careerState.savedCurrentYearToHof = false;
+            careerActiveEvent = null;
+            careerEventRoundIdx = 0;
+            careerLastPostReport = null;
+            simPanel.classList.remove("visible");
+            addCareerLog(`Started Year ${nextYear} with existing roster & ${(careerState.perks || []).length} perks!`, `YEAR ${nextYear}`);
+            saveCareerState();
+            renderCareerAll();
+          };
+        } else {
+          if (postHofBtn) postHofBtn.style.display = "none";
+          cPostContinueBtn.textContent = careerEventRoundIdx === 0 && careerActiveEvent
+            ? `Pick Drop Spot for ${careerActiveEvent.name} Grand Finals`
+            : "Continue to Run Hub";
+          cPostContinueBtn.onclick = r.afterPickAction;
+        }
       }
     }
-
     function renderCareerCalendarStrip() {
       careerCalendarStrip.innerHTML = "";
       CAREER_SCHEDULE.forEach((ev, idx) => {
