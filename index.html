@@ -4213,17 +4213,64 @@
         });
       }
 
-      if (careerState.seasonCompleted || careerState.eventIndex >= CAREER_SCHEDULE.length) {
-        cEventFormatTag.textContent = "Season Complete";
+     if (careerState.seasonCompleted || careerState.eventIndex >= CAREER_SCHEDULE.length) {
+        const currentYear = careerState.year || 1;
+        const nextYear = currentYear + 1;
+        cEventFormatTag.textContent = `Year ${currentYear} Complete`;
         cNextEventTitle.textContent = careerState.globalsFinish === 1
-          ? "FNCS Global Championship Winners!"
-          : (careerState.globalsFinish ? `Globals LAN #${careerState.globalsFinish} Finish` : "Season Run Complete");
-        cNextEventDesc.textContent = "Your run has been saved to the Career Hall of Fame. Click 'New Roguelike Run' at the top right to draft a new underdog trio!";
-        cLaunchEventBtn.disabled = true;
-        cLaunchEventBtn.textContent = "Season Run Finished";
+          ? `Year ${currentYear} FNCS Global Championship Winners!`
+          : (careerState.globalsFinish ? `Year ${currentYear} Globals LAN #${careerState.globalsFinish} Finish` : `Year ${currentYear} Season Complete`);
+        cNextEventDesc.textContent = `Save Year ${currentYear} to the Career Hall of Fame or continue into Year ${nextYear} with your current roster and perks.`;
+
+        // Primary button becomes "Continue to Year 2 / 3 / ..."
+        cLaunchEventBtn.disabled = false;
+        cLaunchEventBtn.textContent = `Continue to Year ${nextYear}`;
+        cLaunchEventBtn.onclick = () => {
+          careerState.year = nextYear;
+          careerState.eventIndex = 0;
+          careerState.seasonCompleted = false;
+          careerState.qualifiedForGlobals = false;
+          careerState.globalsFinish = null;
+          careerState.qualifiedTrios = [];
+          careerState.savedCurrentYearToHof = false;
+          addCareerLog(`Started Year ${nextYear} with existing roster & ${careerState.perks.length} perks.`, `YEAR ${nextYear}`);
+          saveCareerState();
+          renderCareerAll();
+        };
+
+        // Add or update a "Save to Hall of Fame" button right beside Continue
+        let hofBtn = document.getElementById("cSaveHofYearBtn");
+        if (!hofBtn) {
+          hofBtn = document.createElement("button");
+          hofBtn.id = "cSaveHofYearBtn";
+          hofBtn.type = "button";
+          hofBtn.className = cLaunchEventBtn.className;
+          hofBtn.style.marginBottom = "8px";
+          cLaunchEventBtn.parentNode.insertBefore(hofBtn, cLaunchEventBtn);
+        }
+        hofBtn.style.display = "inline-block";
+        hofBtn.disabled = Boolean(careerState.savedCurrentYearToHof);
+        hofBtn.textContent = careerState.savedCurrentYearToHof
+          ? `Saved Year ${currentYear} to Hall of Fame`
+          : "Save to Hall of Fame";
+        hofBtn.onclick = () => {
+          if (careerState.savedCurrentYearToHof) return;
+          const label = careerState.globalsFinish
+            ? `Year ${currentYear} — Globals LAN #${careerState.globalsFinish}`
+            : `Year ${currentYear} — Season Complete`;
+          recordRunInHallOfFame(label, Boolean(careerState.qualifiedForGlobals));
+          careerState.savedCurrentYearToHof = true;
+          saveCareerState();
+          renderCareerAll();
+        };
       } else {
+        const hofBtn = document.getElementById("cSaveHofYearBtn");
+        if (hofBtn) hofBtn.style.display = "none";
+        cLaunchEventBtn.onclick = null;
+
+        const currentYear = careerState.year || 1;
         const ev = CAREER_SCHEDULE[careerState.eventIndex];
-        cEventFormatTag.textContent = ev.format;
+        cEventFormatTag.textContent = `Year ${currentYear} • ${ev.format}`;
         cNextEventTitle.textContent = `Event #${ev.id}: ${ev.name}`;
         cNextEventDesc.textContent = ev.desc;
         cLaunchEventBtn.disabled = false;
@@ -4231,7 +4278,6 @@
           ? "Conclude Season (Did Not Qualify for Globals)"
           : `Enter ${ev.name} & Pick Drop Spot`;
       }
-
       cSeasonHistoryList.innerHTML = "";
       if (!careerState.history || careerState.history.length === 0) {
         cSeasonHistoryList.innerHTML = `<div style="font-size:0.78rem;color:var(--muted);">No tournament results logged yet.</div>`;
@@ -5405,163 +5451,6 @@
     setTimeout(renamePassAndPlay, 500);
   })();
 </script>
-<script id="multi-year-mode">
-  (function () {
-    const YEAR_KEY = "fncs_multi_year_count_v4";
-    const SAVED_KEY = "fncs_multi_year_saved_v4";
 
-    function getYear() {
-      const n = parseInt(localStorage.getItem(YEAR_KEY) || "1", 10);
-      return Number.isFinite(n) && n >= 1 ? n : 1;
-    }
-
-    function setYear(n) {
-      try {
-        localStorage.setItem(YEAR_KEY, String(n));
-      } catch {}
-    }
-
-    function isSavedForYear(yr) {
-      try {
-        return localStorage.getItem(SAVED_KEY) === String(yr);
-      } catch {
-        return false;
-      }
-    }
-
-    function markSavedForYear(yr) {
-      try {
-        localStorage.setItem(SAVED_KEY, String(yr));
-      } catch {}
-    }
-
-    function isCareerMode() {
-      const text = document.body ? document.body.innerText : "";
-      return /underdog draft|start season run|new roguelike run|globals ticket|tournament complete|fnCS global championship|global championship/i.test(text);
-    }
-
-    function findPlacementCard() {
-      const all = Array.from(document.querySelectorAll("div, section, article"));
-      for (const el of all) {
-        const txt = (el.innerText || "");
-        if (
-          /tournament complete/i.test(txt) &&
-          /view hall of fame/i.test(txt) &&
-          txt.length < 1200 &&
-          el.offsetParent !== null
-        ) {
-          return el;
-        }
-      }
-      return null;
-    }
-
-    function findHubButton(card) {
-      const buttons = Array.from((card || document).querySelectorAll("button, a"));
-      return buttons.find((b) => /view hall of fame/i.test((b.textContent || "").trim()));
-    }
-
-    function syncPostGlobalsControls() {
-      // Remove the separate top/extra banner if present
-      const extraPrompt = document.getElementById("postGlobalsPrompt");
-      if (extraPrompt) extraPrompt.remove();
-      const extraHof = document.getElementById("careerHofBox");
-      if (extraHof) extraHof.remove();
-
-      if (!isCareerMode()) return;
-
-      const card = findPlacementCard();
-      if (!card) return;
-
-      const hubBtn = findHubButton(card);
-      if (!hubBtn) return;
-
-      const currentYear = getYear();
-      const nextYear = currentYear + 1;
-      const alreadySaved = isSavedForYear(currentYear);
-
-      let bar = document.getElementById("postGlobalsYearActions");
-      if (!bar) {
-        bar = document.createElement("div");
-        bar.id = "postGlobalsYearActions";
-        bar.style.cssText = [
-          "display:flex",
-          "flex-wrap:wrap",
-          "gap:10px",
-          "justify-content:center",
-          "align-items:center",
-          "margin-top:12px"
-        ].join(";");
-
-        const saveBtn = document.createElement("button");
-        saveBtn.type = "button";
-        saveBtn.id = "hofSaveActionBtn";
-        saveBtn.style.cssText = [
-          "padding:10px 16px",
-          "border-radius:10px",
-          "font-weight:700",
-          "cursor:pointer"
-        ].join(";");
-
-        const continueBtn = document.createElement("button");
-        continueBtn.type = "button";
-        continueBtn.id = "continueNextYearActionBtn";
-        continueBtn.style.cssText = [
-          "padding:10px 18px",
-          "border-radius:10px",
-          "font-weight:700",
-          "cursor:pointer"
-        ].join(";");
-
-        saveBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          markSavedForYear(getYear());
-          syncPostGlobalsControls();
-        });
-
-        continueBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const yr = getYear();
-          markSavedForYear(yr);
-          setYear(yr + 1);
-          syncPostGlobalsControls();
-
-          // Open the game's Run Hub / next-run screen so you can start the next year with your roster & upgrades
-          const targetHubBtn = findHubButton(findPlacementCard());
-          if (targetHubBtn) {
-            targetHubBtn.click();
-          }
-        });
-
-        bar.appendChild(saveBtn);
-        bar.appendChild(continueBtn);
-
-        // Hide the original "View Hall of Fame & Run Hub" button and place our two buttons right where it sat
-        hubBtn.style.display = "none";
-        hubBtn.parentNode.insertBefore(bar, hubBtn.nextSibling);
-      } else {
-        hubBtn.style.display = "none";
-      }
-
-      const saveBtn = document.getElementById("hofSaveActionBtn");
-      const continueBtn = document.getElementById("continueNextYearActionBtn");
-      if (saveBtn) {
-        saveBtn.textContent = alreadySaved ? "Saved to Hall of Fame" : "Save to Hall of Fame";
-      }
-      if (continueBtn) {
-        continueBtn.textContent = `Continue to Year ${nextYear}`;
-      }
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", syncPostGlobalsControls);
-    } else {
-      syncPostGlobalsControls();
-    }
-    setInterval(syncPostGlobalsControls, 500);
-  })();
-</script>
 </body>
 </html>
