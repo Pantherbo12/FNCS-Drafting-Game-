@@ -3669,8 +3669,7 @@
       B: 0.24,
       C: 0.10
     };
-
-    const ROGUE_PERKS_CATALOG = [
+const ROGUE_PERKS_CATALOG = [
       { id: "highground_kings", name: "Highground Kings", rarity: "mythic", desc: "+2 Team Endgame in 12-Game Finals & +1.0 Finale Perf.", effect: { finalsClutch: 2, finalsPerf: 1.0 } },
       { id: "offspawn_demon", name: "Off-Spawn Demon", rarity: "epic", desc: "+25% Off-Spawn Fight Win Rate & +1 Elim on spawn wins.", effect: { spawnBonus: 6.5, spawnElim: 1 } },
       { id: "uncon_rotates", name: "Uncontested Rotates", rarity: "epic", desc: "+1.6 Perf & +1 Team IGL whenever landing at an Uncontested POI.", effect: { unconPerf: 1.6, unconIgl: 1 } },
@@ -3678,9 +3677,30 @@
       { id: "wkey_surge", name: "Surge Lobby Farmers", rarity: "epic", desc: "+2 Team Mech & +1 bonus Elimination in every match.", effect: { mech: 2, flatElim: 1 } },
       { id: "lan_ice", name: "Ice In Their Veins", rarity: "mythic", desc: "+2 Team IGL, +2 Team Endgame & +1.2 Perf across all rounds.", effect: { igl: 2, clutch: 2, flatPerf: 1.2 } },
       { id: "mythic_hunters", name: "Mythic Vault Hunters", rarity: "rare", desc: "+1.8 Perf when dropping at S-Tier Mythic POIs.", effect: { sPoiPerf: 1.8 } },
-      { id: "trio_mindmeld", name: "Trio Mind-Meld", rarity: "epic", desc: "+2 Overall Chemistry boost to IGL, Mech, and Endgame.", effect: { igl: 2, mech: 2, clutch: 2 } }
-    ];
+      { id: "trio_mindmeld", name: "Trio Mind-Meld", rarity: "epic", desc: "+2 Overall Chemistry boost to IGL, Mech, and Endgame.", effect: { igl: 2, mech: 2, clutch: 2 } },
 
+      // 20 New Perks (Contested, Midgame vs Endgame Trade-Offs, Specialists & Dynasty Scaling)
+      { id: "contested_bully", name: "Contested Bully", rarity: "epic", desc: "+2.4 Perf, +1 Elim & +1.5 Mech whenever your drop is Contested.", effect: { conPerf: 2.4, conElim: 1, conMech: 1.5 } },
+      { id: "drop_zone_warlords", name: "Drop Zone Warlords", rarity: "mythic", desc: "+35% Off-Spawn Win Rate, +2.0 Contested Perf & +1 Elim on spawn fights.", effect: { spawnBonus: 9.0, spawnElim: 1, conPerf: 2.0 } },
+      { id: "shambles_survivors", name: "Shambles Survivors", rarity: "rare", desc: "+1.8 Contested Perf & +2 Endgame when fighting off-spawn.", effect: { conPerf: 1.8, conClutch: 2 } },
+      { id: "wkey_tempo_tax", name: "Midgame W-Keyers", rarity: "rare", desc: "+2.5 Midgame/Surge Perf & +2 Elims, but -2 Endgame & -1.0 Late Perf.", effect: { midPerf: 2.5, flatElim: 2, clutch: -2, latePerf: -1.0 } },
+      { id: "surge_frag_blitz", name: "Surge Frag Blitz", rarity: "epic", desc: "+3.2 Surge/Midgame Perf & +2 Team Mech, but -2.5 Endgame & -1.2 Late Perf.", effect: { midPerf: 3.2, mech: 2, clutch: -2.5, latePerf: -1.2 } },
+      { id: "low_ground_rat_king", name: "Lowground Rat Kings", rarity: "epic", desc: "+3.0 Late-Game/Endgame Perf & +3 Endgame, but -2.0 Midgame Perf & -1 Elim.", effect: { latePerf: 3.0, clutch: 3, midPerf: -2.0, flatElim: -1 } },
+      { id: "moving_zone_gods", name: "Moving Zone Gods", rarity: "mythic", desc: "+3.4 Endgame Perf, +2 Team IGL & +2 Endgame, but -2.2 Midgame Perf.", effect: { latePerf: 3.4, igl: 2, clutch: 2, midPerf: -2.2 } },
+      { id: "early_storm_surge", name: "Early Surge Hunters", rarity: "rare", desc: "+2.2 Midgame Perf & +1 Elim, but -1.5 Finals/Late Perf.", effect: { midPerf: 2.2, flatElim: 1, latePerf: -1.5 } },
+      { id: "final_circle_nerves", name: "Final Circle Nerves", rarity: "rare", desc: "+2.4 Late/Finals Perf & +2 Endgame, but -1.6 Midgame Perf.", effect: { latePerf: 2.4, clutch: 2, midPerf: -1.6 } },
+      { id: "b_tier_darkhorse", name: "B-Tier Darkhorses", rarity: "rare", desc: "+2.2 Perf & +1 Elim when dropping at B-Tier POIs.", effect: { bPoiPerf: 2.2, bPoiElim: 1 } },
+      { id: "a_tier_tempo", name: "A-Tier Tempo Control", rarity: "rare", desc: "+1.9 Perf & +1 Team IGL at A-Tier POIs.", effect: { aPoiPerf: 1.9, aPoiIgl: 1 } },
+      { id: "s_tier_dynasty_crown", name: "Mythic POI Dynasty", rarity: "mythic", desc: "+2.5 Perf, +1.5 Mech & +1 Elim at S-Tier POIs.", effect: { sPoiPerf: 2.5, sPoiMech: 1.5, sPoiElim: 1 } },
+      { id: "open_lobby_shredders", name: "Open Lobby Shredders", rarity: "rare", desc: "+2.0 Perf & +1 Elim in 99-Trio Open Qualifiers & Cash Cups.", effect: { openPerf: 2.0, openElim: 1 } },
+      { id: "lan_stage_veterans", name: "LAN Stage Veterans", rarity: "epic", desc: "+2.2 Perf & +2 Endgame in 33-Trio Finals & Global LAN.", effect: { finalsPerf: 2.2, finalsClutch: 2 } },
+      { id: "igl_zone_whisperer", name: "Zone Whisperer", rarity: "epic", desc: "+3 Team IGL & +1.0 Perf for cleaner surge & rotate calls.", effect: { igl: 3, flatPerf: 1.0 } },
+      { id: "mech_outplay_engine", name: "Outplay Engine", rarity: "epic", desc: "+3 Team Mech & +15% Off-Spawn Win Rate.", effect: { mech: 3, spawnBonus: 4.5 } },
+      { id: "veteran_grit", name: "Veteran Grit", rarity: "mythic", desc: "+2 Team IGL, +2 Team Mech & +2 Endgame to fight off aging.", effect: { igl: 2, mech: 2, clutch: 2 } },
+      { id: "glass_cannon_surge", name: "Glass Cannon Surge", rarity: "epic", desc: "+3.5 Perf & +2 Elims, but -3 Team Endgame & -1.5 Late Perf.", effect: { midPerf: 3.5, flatElim: 2, clutch: -3, latePerf: -1.5 } },
+      { id: "endgame_bunker_meta", name: "Bunker Endgame Meta", rarity: "rare", desc: "+2.0 Endgame Perf & +2 Endgame, but -1.4 Midgame Perf.", effect: { latePerf: 2.0, clutch: 2, midPerf: -1.4 } },
+      { id: "dynasty_legacy_aura", name: "Dynasty Legacy Aura", rarity: "mythic", desc: "+1.6 Perf & +1 Team IGL across every tournament.", effect: { flatPerf: 1.6, igl: 1 } }
+    ];
     const CAREER_STORAGE_KEY = "fncs_roguelike_career_v1";
     const CAREER_HOF_KEY = "fncs_roguelike_hof_v1";
 
@@ -3920,8 +3940,29 @@
       if (careerState.history.length > 40) careerState.history.length = 40;
       saveCareerState();
     }
+const MAX_CAREER_YEARS = 5;
 
-    function calculateCareerTrioStats(roster, poi = null, isFinals = false) {
+    function applyYear3PlusRegression() {
+      const yr = careerState.year || 1;
+      if (yr < 3 || !Array.isArray(careerState.roster)) return;
+      const summary = [];
+      careerState.roster.forEach(p => {
+        const prevOvr = p.overall;
+        p.overall = Math.max(60, p.overall - 1);
+        p.stats.igling = Math.max(55, p.stats.igling - 1);
+        p.stats.mechanics = Math.max(55, p.stats.mechanics - 1);
+        p.stats.clutch = Math.max(55, p.stats.clutch - 1);
+        summary.push(`${p.name} (${prevOvr}→${p.overall})`);
+      });
+      addCareerLog(`Year ${yr} Aging Regression: ${summary.join(", ")} lost -1 OVR/stats.`, `YEAR ${yr}`);
+    }
+
+    function getAiYearScaleBoost() {
+      const yr = careerState.year || 1;
+      return Math.max(0, (yr - 1) * 2.1);
+    }
+
+    function calculateCareerTrioStats(roster, poi = null, isFinals = false, isContested = false, isOpen = false) {
       const base = calculateTeamStats(roster, poi);
       const perks = (careerState && careerState.perks) ? careerState.perks : [];
 
@@ -3935,14 +3976,17 @@
         if (ef.mech) bonusMech += ef.mech;
         if (ef.clutch) bonusClutch += ef.clutch;
         if (isFinals && ef.finalsClutch) bonusClutch += ef.finalsClutch;
+        if (isContested && ef.conClutch) bonusClutch += ef.conClutch;
+        if (isContested && ef.conMech) bonusMech += ef.conMech;
         if (poi && (poi.tier === "A" || poi.tier === "B") && ef.abPoiClutch) bonusClutch += ef.abPoiClutch;
+        if (poi && poi.tier === "A" && ef.aPoiIgl) bonusIgl += ef.aPoiIgl;
+        if (poi && poi.tier === "S" && ef.sPoiMech) bonusMech += ef.sPoiMech;
+        if (isOpen && ef.openIgl) bonusIgl += ef.openIgl;
       });
 
-      if (bonusIgl > 0 || bonusMech > 0 || bonusClutch > 0) {
-        base.igl = Math.min(99, base.igl + bonusIgl);
-        base.mech = Math.min(99, base.mech + bonusMech);
-        base.clutch = Math.min(99, base.clutch + bonusClutch);
-      }
+      base.igl = Math.max(50, Math.min(99, base.igl + bonusIgl));
+      base.mech = Math.max(50, Math.min(99, base.mech + bonusMech));
+      base.clutch = Math.max(50, Math.min(99, base.clutch + bonusClutch));
 
       perks.forEach(pk => {
         base.tags.push({ text: `Perk: ${pk.name}`, pos: true });
@@ -3951,8 +3995,9 @@
       return base;
     }
 
-    function getCareerPerkMatchModifiers(poi, isUncontested, isFinals) {
+    function getCareerPerkMatchModifiers(poi, isUncontested, isFinals, isOpen = false) {
       const perks = (careerState && careerState.perks) ? careerState.perks : [];
+      const isContested = !isUncontested;
       let perfBonus = 0;
       let elimBonus = 0;
       let spawnBonus = 0;
@@ -3967,13 +4012,20 @@
         if (isFinals && ef.finalsPerf) perfBonus += ef.finalsPerf;
         if (isUncontested && ef.unconPerf) perfBonus += ef.unconPerf;
         if (isUncontested && ef.unconIgl) unconIglBonus += ef.unconIgl;
+        if (isContested && ef.conPerf) perfBonus += ef.conPerf;
+        if (isContested && ef.conElim) elimBonus += ef.conElim;
+        if (isOpen && ef.openPerf) perfBonus += ef.openPerf;
+        if (isOpen && ef.openElim) elimBonus += ef.openElim;
         if (poi && (poi.tier === "A" || poi.tier === "B") && ef.abPoiPerf) perfBonus += ef.abPoiPerf;
+        if (poi && poi.tier === "A" && ef.aPoiPerf) perfBonus += ef.aPoiPerf;
+        if (poi && poi.tier === "B" && ef.bPoiPerf) perfBonus += ef.bPoiPerf;
+        if (poi && poi.tier === "B" && ef.bPoiElim) elimBonus += ef.bPoiElim;
         if (poi && poi.tier === "S" && ef.sPoiPerf) perfBonus += ef.sPoiPerf;
+        if (poi && poi.tier === "S" && ef.sPoiElim) elimBonus += ef.sPoiElim;
       });
 
       return { perfBonus, elimBonus, spawnBonus, unconIglBonus };
     }
-
     function enterCareerModeView() {
       if (simTimer) clearInterval(simTimer);
       pvpSetupCard.classList.remove("visible");
@@ -4737,9 +4789,22 @@
                 ? { ...team.stats, igl: Math.min(99, team.stats.igl + (!sp.contested ? perkMods.unconIglBonus : 0)) }
                 : team.stats;
               const perfData = computeMatchPerformance(effectiveStats, team.poi, sp);
+const aiBoost = team.isUser ? 0 : getAiYearScaleBoost();
               if (team.isUser) {
-                perfData.perf += perkMods.perfBonus;
+                const perks = (careerState && careerState.perks) ? careerState.perks : [];
+                let midShift = 0;
+                let lateShift = 0;
+                perks.forEach(pk => {
+                  const ef = pk.effect || {};
+                  if (ef.midPerf) midShift += ef.midPerf;
+                  if (ef.latePerf) lateShift += ef.latePerf;
+                });
+                const isLateGame = game > Math.ceil(totalGames / 2);
+                const phaseShift = isLateGame ? lateShift : midShift;
+                perfData.perf += perkMods.perfBonus + phaseShift;
                 perfData.extraPoiElims += perkMods.elimBonus;
+              } else {
+                perfData.perf += aiBoost;
               }
               return { team, spawn: sp, ...perfData, sortScore: scoreEntryForPlacement(perfData) };
             });
@@ -4782,9 +4847,22 @@
               ? { ...team.stats, igl: Math.min(99, team.stats.igl + (!sp.contested ? perkMods.unconIglBonus : 0)) }
               : team.stats;
             const perfData = computeMatchPerformance(effectiveStats, team.poi, sp);
+            const aiBoost = team.isUser ? 0 : getAiYearScaleBoost();
             if (team.isUser) {
-              perfData.perf += perkMods.perfBonus;
+              const perks = (careerState && careerState.perks) ? careerState.perks : [];
+              let midShift = 0;
+              let lateShift = 0;
+              perks.forEach(pk => {
+                const ef = pk.effect || {};
+                if (ef.midPerf) midShift += ef.midPerf;
+                if (ef.latePerf) lateShift += ef.latePerf;
+              });
+              const isLateGame = game > Math.ceil(totalGames / 2);
+              const phaseShift = isLateGame ? lateShift : midShift;
+              perfData.perf += perkMods.perfBonus + phaseShift;
               perfData.extraPoiElims += perkMods.elimBonus;
+            } else {
+              perfData.perf += aiBoost;
             }
             return { team, spawn: sp, ...perfData, sortScore: scoreEntryForPlacement(perfData) };
           });
@@ -5142,6 +5220,7 @@
 // Check if this was the FNCS Global Championship Finale
       if (ev.type === "globals") {
         const currentYear = careerState.year || 1;
+        const canAdvanceYear = currentYear < MAX_CAREER_YEARS;
         careerState.seasonCompleted = true;
         careerState.globalsFinish = rank;
         careerState.savedCurrentYearToHof = false;
@@ -5312,32 +5391,37 @@
             renderPostTourneyScreen();
             renderCareerAll();
           };
-
-          cPostContinueBtn.textContent = `Continue to Year ${nextYear}`;
-          cPostContinueBtn.onclick = () => {
-            careerState.year = nextYear;
-            careerState.eventIndex = 0;
-            careerState.seasonCompleted = false;
-            careerState.qualifiedForGlobals = false;
-            careerState.globalsFinish = null;
-            careerState.qualifiedTrios = [];
-            careerState.aiPool = [];
-            careerState.savedCurrentYearToHof = false;
-            careerActiveEvent = null;
-            careerEventRoundIdx = 0;
-            careerLastPostReport = null;
-            simPanel.classList.remove("visible");
-            addCareerLog(`Started Year ${nextYear} with existing roster & ${(careerState.perks || []).length} perks!`, `YEAR ${nextYear}`);
-            saveCareerState();
-            renderCareerAll();
-          };
-        } else {
-          if (postHofBtn) postHofBtn.style.display = "none";
-          cPostContinueBtn.textContent = careerEventRoundIdx === 0 && careerActiveEvent
-            ? `Pick Drop Spot for ${careerActiveEvent.name} Grand Finals`
-            : "Continue to Run Hub";
-          cPostContinueBtn.onclick = r.afterPickAction;
-        }
+if (canAdvanceYear) {
+         cPostContinueBtn.style.display = "inline-block";
+         cPostContinueBtn.textContent = `Continue to Year ${nextYear}`;
+         cPostContinueBtn.onclick = () => {
+           careerState.year = nextYear;
+           careerState.eventIndex = 0;
+           careerState.seasonCompleted = false;
+           careerState.qualifiedForGlobals = false;
+           careerState.globalsFinish = null;
+           careerState.qualifiedTrios = [];
+           careerState.aiPool = [];
+           careerState.savedCurrentYearToHof = false;
+           careerActiveEvent = null;
+           careerEventRoundIdx = 0;
+           careerLastPostReport = null;
+           simPanel.classList.remove("visible");
+           applyYear3PlusRegression();
+           addCareerLog(`Started Year ${nextYear}/${MAX_CAREER_YEARS} with ${(careerState.perks || []).length} perks!`, `YEAR ${nextYear}`);
+           saveCareerState();
+           renderCareerAll();
+         };
+       } else {
+         cPostContinueBtn.style.display = "none";
+       }
+     } else {
+       if (postHofBtn) postHofBtn.style.display = "none";
+       cPostContinueBtn.textContent = careerEventRoundIdx === 0 && careerActiveEvent
+         ? `Pick Drop Spot for ${careerActiveEvent.name} Grand Finals`
+         : "Continue to Run Hub";
+       cPostContinueBtn.onclick = r.afterPickAction;
+     }
       }
     }
     function renderCareerCalendarStrip() {
