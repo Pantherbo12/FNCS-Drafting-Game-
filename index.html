@@ -4983,16 +4983,6 @@ function generateRoguelikeUpgradeCards(rank) {
 
   const rarityLabel = rank === 1 ? "Mythic Champion Draft" : (rank <= 5 ? "Elite Top-5 Draft" : "Standard Draft");
   const cards = [];
-
-  function generateRoguelikeUpgradeCards(rank) {
-  const currentYear = careerState.year || 1;
-  const maxPerks = getMaxPerksForYear(currentYear);
-  const ownedPerkIds = new Set((careerState.perks || []).map(p => p.id));
-  const atPerkCap = (careerState.perks || []).length >= maxPerks;
-
-  const rarityLabel = rank === 1 ? "Mythic Champion Draft" : (rank <= 5 ? "Elite Top-5 Draft" : (rank <= 15 ? "Contender Draft" : "Underdog Draft"));
-  const cards = [];
-
   // 1. Player stat upgrade (capped at 2 upgrades per player)
   const upgradeablePlayers = (careerState.roster || [])
     .map((p, idx) => ({ p, idx, used: getEffectivePlayerUpgradeCount(p) }))
