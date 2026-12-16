@@ -3676,60 +3676,37 @@ function getMaxPerksForYear(year = 1) {
 }
 
 const ROGUE_PERKS_CATALOG = [
-  // --- ORIGINAL 28 PERKS ---
-  { id: "highground_kings", name: "Highground Kings", rarity: "mythic", desc: "+2 Team Endgame in 12-Game Finals & +1.0 Finale Perf.", effect: { finalsClutch: 2, finalsPerf: 1.0 } },
-  { id: "offspawn_demon", name: "Off-Spawn Demon", rarity: "epic", desc: "+25% Off-Spawn Fight Win Rate & +1 Elim on spawn wins.", effect: { spawnBonus: 6.5, spawnElim: 1 } },
-  { id: "uncon_rotates", name: "Uncontested Rotates", rarity: "epic", desc: "+1.6 Perf & +1 Team IGL whenever landing at an Uncontested POI.", effect: { unconPerf: 1.6, unconIgl: 1 } },
-  { id: "deadside_masters", name: "Deadside Masters", rarity: "rare", desc: "+1.5 Perf & +1 Team Endgame at A-Tier and B-Tier POIs.", effect: { abPoiPerf: 1.5, abPoiClutch: 1 } },
-  { id: "wkey_surge", name: "Surge Lobby Farmers", rarity: "epic", desc: "+2 Team Mech & +1 bonus Elimination in every match.", effect: { mech: 2, flatElim: 1 } },
-  { id: "lan_ice", name: "Ice In Their Veins", rarity: "mythic", desc: "+2 Team IGL, +2 Team Endgame & +1.2 Perf across all rounds.", effect: { igl: 2, clutch: 2, flatPerf: 1.2 } },
-  { id: "mythic_hunters", name: "Mythic Vault Hunters", rarity: "rare", desc: "+1.8 Perf when dropping at S-Tier Mythic POIs.", effect: { sPoiPerf: 1.8 } },
-  { id: "trio_mindmeld", name: "Trio Mind-Meld", rarity: "epic", desc: "+2 Overall Chemistry boost to IGL, Mech, and Endgame.", effect: { igl: 2, mech: 2, clutch: 2 } },
-  { id: "contested_bully", name: "Contested Bully", rarity: "epic", desc: "+2.4 Perf, +1 Elim & +1.5 Mech whenever your drop is Contested.", effect: { conPerf: 2.4, conElim: 1, conMech: 1.5 } },
-  { id: "drop_zone_warlords", name: "Drop Zone Warlords", rarity: "mythic", desc: "+35% Off-Spawn Win Rate, +2.0 Contested Perf & +1 Elim on spawn fights.", effect: { spawnBonus: 9.0, spawnElim: 1, conPerf: 2.0 } },
-  { id: "shambles_survivors", name: "Shambles Survivors", rarity: "rare", desc: "+1.8 Contested Perf & +2 Endgame when fighting off-spawn.", effect: { conPerf: 1.8, conClutch: 2 } },
-  { id: "wkey_tempo_tax", name: "Midgame W-Keyers", rarity: "rare", desc: "+2.5 Midgame/Surge Perf & +2 Elims, but -2 Endgame & -1.0 Late Perf.", effect: { midPerf: 2.5, flatElim: 2, clutch: -2, latePerf: -1.0 } },
-  { id: "surge_frag_blitz", name: "Surge Frag Blitz", rarity: "epic", desc: "+3.2 Surge/Midgame Perf & +2 Team Mech, but -2.5 Endgame & -1.2 Late Perf.", effect: { midPerf: 3.2, mech: 2, clutch: -2.5, latePerf: -1.2 } },
-  { id: "low_ground_rat_king", name: "Lowground Rat Kings", rarity: "epic", desc: "+3.0 Late-Game/Endgame Perf & +3 Endgame, but -2.0 Midgame Perf & -1 Elim.", effect: { latePerf: 3.0, clutch: 3, midPerf: -2.0, flatElim: -1 } },
-  { id: "moving_zone_gods", name: "Moving Zone Gods", rarity: "mythic", desc: "+3.4 Endgame Perf, +2 Team IGL & +2 Endgame, but -2.2 Midgame Perf.", effect: { latePerf: 3.4, igl: 2, clutch: 2, midPerf: -2.2 } },
-  { id: "early_storm_surge", name: "Early Surge Hunters", rarity: "rare", desc: "+2.2 Midgame Perf & +1 Elim, but -1.5 Finals/Late Perf.", effect: { midPerf: 2.2, flatElim: 1, latePerf: -1.5 } },
-  { id: "final_circle_nerves", name: "Final Circle Nerves", rarity: "rare", desc: "+2.4 Late/Finals Perf & +2 Endgame, but -1.6 Midgame Perf.", effect: { latePerf: 2.4, clutch: 2, midPerf: -1.6 } },
-  { id: "b_tier_darkhorse", name: "B-Tier Darkhorses", rarity: "rare", desc: "+2.2 Perf & +1 Elim when dropping at B-Tier POIs.", effect: { bPoiPerf: 2.2, bPoiElim: 1 } },
-  { id: "a_tier_tempo", name: "A-Tier Tempo Control", rarity: "rare", desc: "+1.9 Perf & +1 Team IGL at A-Tier POIs.", effect: { aPoiPerf: 1.9, aPoiIgl: 1 } },
-  { id: "s_tier_dynasty_crown", name: "Mythic POI Dynasty", rarity: "mythic", desc: "+2.5 Perf, +1.5 Mech & +1 Elim at S-Tier POIs.", effect: { sPoiPerf: 2.5, sPoiMech: 1.5, sPoiElim: 1 } },
-  { id: "open_lobby_shredders", name: "Open Lobby Shredders", rarity: "rare", desc: "+2.0 Perf & +1 Elim in 99-Trio Open Qualifiers & Cash Cups.", effect: { openPerf: 2.0, openElim: 1 } },
-  { id: "lan_stage_veterans", name: "LAN Stage Veterans", rarity: "epic", desc: "+2.2 Perf & +2 Endgame in 33-Trio Finals & Global LAN.", effect: { finalsPerf: 2.2, finalsClutch: 2 } },
-  { id: "igl_zone_whisperer", name: "Zone Whisperer", rarity: "epic", desc: "+3 Team IGL & +1.0 Perf for cleaner surge & rotate calls.", effect: { igl: 3, flatPerf: 1.0 } },
-  { id: "mech_outplay_engine", name: "Outplay Engine", rarity: "epic", desc: "+3 Team Mech & +15% Off-Spawn Win Rate.", effect: { mech: 3, spawnBonus: 4.5 } },
-  { id: "veteran_grit", name: "Veteran Grit", rarity: "mythic", desc: "+2 Team IGL, +2 Team Mech & +2 Endgame to fight off aging.", effect: { igl: 2, mech: 2, clutch: 2 } },
-  { id: "glass_cannon_surge", name: "Glass Cannon Surge", rarity: "epic", desc: "+3.5 Perf & +2 Elims, but -3 Team Endgame & -1.5 Late Perf.", effect: { midPerf: 3.5, flatElim: 2, clutch: -3, latePerf: -1.5 } },
-  { id: "endgame_bunker_meta", name: "Bunker Endgame Meta", rarity: "rare", desc: "+2.0 Endgame Perf & +2 Endgame, but -1.4 Midgame Perf.", effect: { latePerf: 2.0, clutch: 2, midPerf: -1.4 } },
-  { id: "dynasty_legacy_aura", name: "Dynasty Legacy Aura", rarity: "mythic", desc: "+1.6 Perf & +1 Team IGL across every tournament.", effect: { flatPerf: 1.6, igl: 1 } },
+  // --- MYTHIC PERKS (Top 3 Finishes Only) ---
+  { id: "crown_of_height", name: "Crown of Ultimate Height", rarity: "mythic", desc: "+3 Team Endgame & +2.2 Finals Perf in 12-Game Finals.", effect: { finalsClutch: 3, finalsPerf: 2.2 } },
+  { id: "drop_zone_tyrant", name: "Drop Zone Tyrant", rarity: "mythic", desc: "+35% Off-Spawn Win Rate, +2.2 Contested Perf & +1 Spawn Elim.", effect: { spawnBonus: 9.0, spawnElim: 1, conPerf: 2.2 } },
+  { id: "zero_mat_wizards", name: "Zero-Mat Tarp Wizards", rarity: "mythic", desc: "+3.5 Team Endgame & +2.5 Late-Zone Perf when mats run dry.", effect: { clutch: 3.5, latePerf: 2.5 } },
+  { id: "arctic_lan_blood", name: "Arctic LAN Blood", rarity: "mythic", desc: "+2 Team IGL, +2 Team Endgame & +1.4 Perf in every round.", effect: { igl: 2, clutch: 2, flatPerf: 1.4 } },
+  { id: "medallion_monarch", name: "Medallion Monarch", rarity: "mythic", desc: "+2.8 Perf, +2 Team Mech & +1 Elim at S-Tier Mythic POIs.", effect: { sPoiPerf: 2.8, sPoiMech: 2, sPoiElim: 1 } },
+  { id: "psycho_lobby_wiper", name: "Lobby Wipe Protocol", rarity: "mythic", desc: "+3.2 Midgame Perf, +3 Team Mech & +3 Elims, but -3.5 Endgame.", effect: { midPerf: 3.2, mech: 3, flatElim: 3, clutch: -3.5 } },
+  { id: "telepathic_trio", name: "Telepathic Comms", rarity: "mythic", desc: "+2.5 IGL, +2.5 Mech & +2.5 Endgame across your entire trio.", effect: { igl: 2.5, mech: 2.5, clutch: 2.5 } },
+  { id: "sunday_showstopper", name: "Sunday Showstopper", rarity: "mythic", desc: "+3.0 Finals Perf & +2 Finals Endgame, but -1.5 Open Lobby Perf.", effect: { finalsPerf: 3.0, finalsClutch: 2, openPerf: -1.5 } },
 
-  // --- 22 NEW UNIQUE PERKS (29-50) ---
-  { id: "split_drop_discipline", name: "Split-Drop Discipline", rarity: "rare", desc: "+2.0 Perf & +1 Team IGL when uncontested, +1.0 Contested Perf.", effect: { unconPerf: 2.0, unconIgl: 1, conPerf: 1.0 } },
-  { id: "fifty_fifty_coinflip", name: "50/50 Chest Psychos", rarity: "rare", desc: "+30% Off-Spawn Win Rate & +2 Elims on spawn wins, but -1.5 Late Perf.", effect: { spawnBonus: 7.8, spawnElim: 2, latePerf: -1.5 } },
-  { id: "third_party_vultures", name: "Third-Party Vultures", rarity: "epic", desc: "+2.4 Midgame Perf & +1 Elim in Open Qualifiers.", effect: { midPerf: 2.4, openElim: 1 } },
-  { id: "forecast_monopoly", name: "Forecast Monopoly", rarity: "epic", desc: "+2 Team IGL & +1.8 Late-Game Perf for early deadside claims.", effect: { igl: 2, latePerf: 1.8 } },
-  { id: "zero_mat_tarp", name: "Zero-Mat Tarp Artisans", rarity: "mythic", desc: "+3.5 Team Endgame & +1.5 Finals Perf in stacked moving zones.", effect: { clutch: 3.5, finalsPerf: 1.5 } },
-  { id: "height_hijackers", name: "Height Hijackers", rarity: "epic", desc: "+2.2 Late Perf, +1.5 Mech & +1 Elim, but -1.0 IGL.", effect: { latePerf: 2.2, mech: 1.5, flatElim: 1, igl: -1 } },
-  { id: "heal_off_architects", name: "Heal-Off Architects", rarity: "rare", desc: "+2.6 Late-Game Perf & +2 Endgame, but -2 Elims.", effect: { latePerf: 2.6, clutch: 2, flatElim: -2 } },
-  { id: "boxfight_executioners", name: "Boxfight Executioners", rarity: "epic", desc: "+2.5 Team Mech & +1.8 Contested Perf in close-range fights.", effect: { mech: 2.5, conPerf: 1.8 } },
-  { id: "sniper_tag_deterrent", name: "Long-Range Deterrent", rarity: "rare", desc: "+1.8 Uncontested Perf & +1.2 Midgame Perf from surge tags.", effect: { unconPerf: 1.8, midPerf: 1.2 } },
-  { id: "storm_edge_survivors", name: "Storm-Edge Survivors", rarity: "rare", desc: "+2.2 Endgame & +1.2 Perf when playing low-tier B POIs.", effect: { clutch: 2.2, bPoiPerf: 1.2 } },
-  { id: "alpha_poi_lockdown", name: "POI Lockdown", rarity: "mythic", desc: "+3.0 Contested Perf, +20% Spawn Win Rate & +1.5 Contested Mech.", effect: { conPerf: 3.0, spawnBonus: 5.2, conMech: 1.5 } },
-  { id: "grand_finals_merchants", name: "Grand Finals Merchants", rarity: "mythic", desc: "+2.8 Finals Perf & +2 Finals Endgame, but -1.5 Open Lobby Perf.", effect: { finalsPerf: 2.8, finalsClutch: 2, openPerf: -1.5 } },
-  { id: "cash_cup_grinders", name: "Cash Cup Grinders", rarity: "rare", desc: "+2.6 Open Lobby Perf & +2 Open Elims, but -1.2 Finals Perf.", effect: { openPerf: 2.6, openElim: 2, finalsPerf: -1.2 } },
-  { id: "uncon_surge_loop", name: "Uncontested Surge Loop", rarity: "epic", desc: "+2.2 Uncontested Perf & +1.6 Midgame Perf.", effect: { unconPerf: 2.2, midPerf: 1.6 } },
-  { id: "midground_layer_kings", name: "Midground Layer Kings", rarity: "rare", desc: "+1.6 Late Perf, +1 Team IGL & +1 Team Endgame.", effect: { latePerf: 1.6, igl: 1, clutch: 1 } },
-  { id: "refresh_chain_demon", name: "Refresh Chain Demons", rarity: "mythic", desc: "+2.5 Late Perf, +2 Team Mech & +2 Elims, but -1.5 IGL.", effect: { latePerf: 2.5, mech: 2, flatElim: 2, igl: -1.5 } },
-  { id: "defensive_conserve", name: "Hard-Mat Discipline", rarity: "rare", desc: "+2.0 Endgame & +1.4 Perf at A-Tier and B-Tier POIs.", effect: { clutch: 2.0, abPoiPerf: 1.4 } },
-  { id: "early_rotate_meta", name: "Early Rotate Meta", rarity: "epic", desc: "+2.5 Team IGL & +1.5 Uncontested Perf, but -1 Elim.", effect: { igl: 2.5, unconPerf: 1.5, flatElim: -1 } },
-  { id: "all_out_wkey_lobby", name: "Lobby Wipe Mentality", rarity: "mythic", desc: "+3.0 Midgame Perf, +2.5 Mech & +3 Elims, but -3.5 Endgame.", effect: { midPerf: 3.0, mech: 2.5, flatElim: 3, clutch: -3.5 } },
-  { id: "s_tier_grief_proof", name: "Mythic POI Ironclad", rarity: "epic", desc: "+2.2 S-Tier POI Perf & +1.8 Contested Perf.", effect: { sPoiPerf: 2.2, conPerf: 1.8 } },
-  { id: "clutch_duo_alive", name: "2v3 Duo Clutchers", rarity: "epic", desc: "+2.8 Team Endgame & +1.2 Finals Perf when down a player.", effect: { clutch: 2.8, finalsPerf: 1.2 } },
-  { id: "dynasty_perfection", name: "Total Tactical Mastery", rarity: "mythic", desc: "+1.5 IGL, +1.5 Mech, +1.5 Endgame & +1.0 Flat Perf.", effect: { igl: 1.5, mech: 1.5, clutch: 1.5, flatPerf: 1.0 } }
+  // --- EPIC PERKS (Top 15 Finishes) ---
+  { id: "fifty_fifty_reaper", name: "50/50 Chest Reaper", rarity: "epic", desc: "+28% Off-Spawn Win Rate & +2 Elims on spawn wins, but -1.5 Late Perf.", effect: { spawnBonus: 7.2, spawnElim: 2, latePerf: -1.5 } },
+  { id: "ghost_split_rotates", name: "Ghost Split Rotations", rarity: "epic", desc: "+2.0 Perf & +2 Team IGL whenever your drop is Uncontested.", effect: { unconPerf: 2.0, unconIgl: 2 } },
+  { id: "surge_quota_farmers", name: "Surge Quota Farmers", rarity: "epic", desc: "+2.8 Midgame Perf & +2 Elims, but -2 Endgame & -1.0 Late Perf.", effect: { midPerf: 2.8, flatElim: 2, clutch: -2, latePerf: -1.0 } },
+  { id: "lowground_sewer_kings", name: "Lowground Sewer Kings", rarity: "epic", desc: "+3.2 Late-Zone Perf & +3 Endgame, but -2.2 Midgame Perf & -1 Elim.", effect: { latePerf: 3.2, clutch: 3, midPerf: -2.2, flatElim: -1 } },
+  { id: "forecast_tower_lock", name: "Forecast Tower Monopoly", rarity: "epic", desc: "+3 Team IGL & +1.6 Late-Zone Perf for early deadside claims.", effect: { igl: 3, latePerf: 1.6 } },
+  { id: "piece_control_clinic", name: "Piece Control Clinic", rarity: "epic", desc: "+3 Team Mech & +1.8 Contested Perf in close-quarters boxfights.", effect: { mech: 3, conPerf: 1.8 } },
+  { id: "refresh_chain_engine", name: "Siphon Refresh Engine", rarity: "epic", desc: "+2.4 Late Perf, +2 Team Mech & +1 Elim, but -1.5 Team IGL.", effect: { latePerf: 2.4, mech: 2, flatElim: 1, igl: -1.5 } },
+  { id: "grief_proof_alpha", name: "Grief-Proof Alpha", rarity: "epic", desc: "+2.6 Contested Perf, +1 Elim & +1.5 Contested Mech when contested.", effect: { conPerf: 2.6, conElim: 1, conMech: 1.5 } },
+
+  // --- RARE PERKS (All Placements) ---
+  { id: "edge_map_scavengers", name: "Edge-Map Scavengers", rarity: "rare", desc: "+2.2 Perf & +1 Team Endgame at A-Tier and B-Tier POIs.", effect: { abPoiPerf: 2.2, abPoiClutch: 1 } },
+  { id: "b_tier_sleepers", name: "B-Tier Sleepers", rarity: "rare", desc: "+2.5 Perf & +1 Elim when dropping at under-the-radar B-Tier POIs.", effect: { bPoiPerf: 2.5, bPoiElim: 1 } },
+  { id: "vault_key_hunters", name: "Vault Key Raiders", rarity: "rare", desc: "+2.0 Perf when dropping at S-Tier Mythic POIs.", effect: { sPoiPerf: 2.0 } },
+  { id: "shambles_medkit_gods", name: "Flopper & Medkit Stackers", rarity: "rare", desc: "+2.8 Late-Zone Perf & +2 Endgame, but -2 Elims.", effect: { latePerf: 2.8, clutch: 2, flatElim: -2 } },
+  { id: "cash_cup_pubstompers", name: "Cash Cup Pubstompers", rarity: "rare", desc: "+2.8 Open Lobby Perf & +2 Open Elims, but -1.4 Finals Perf.", effect: { openPerf: 2.8, openElim: 2, finalsPerf: -1.4 } },
+  { id: "spawn_escape_artists", name: "Disengage Artists", rarity: "rare", desc: "+2.0 Contested Perf & +2 Endgame when surviving contested drops.", effect: { conPerf: 2.0, conClutch: 2 } },
+  { id: "midground_layer_snakes", name: "Midground Layer Snakes", rarity: "rare", desc: "+1.6 Late Perf, +1 Team IGL & +1 Team Endgame.", effect: { latePerf: 1.6, igl: 1, clutch: 1 } },
+  { id: "early_beam_hunters", name: "First-Zone Surge Hunters", rarity: "rare", desc: "+2.4 Midgame Perf & +1 Elim, but -1.5 Late-Zone Perf.", effect: { midPerf: 2.4, flatElim: 1, latePerf: -1.5 } }
 ];
+
     const CAREER_STORAGE_KEY = "fncs_roguelike_career_v1";
     const CAREER_HOF_KEY = "fncs_roguelike_hof_v1";
 
@@ -3992,11 +3969,13 @@ const MAX_CAREER_YEARS = 5;
       addCareerLog(`Year ${yr} Aging Regression: ${summary.join(", ")} lost -1 OVR/stats.`, `YEAR ${yr}`);
     }
 
-      function getAiYearScaleBoost() {
+        function getAiYearScaleBoost() {
   const year = careerState ? (careerState.year || 1) : 1;
   const evIdx = careerState ? (careerState.eventIndex || 0) : 0;
-  return 1.5 + (year - 1) * 3.2 + evIdx * 0.45;
+  // Event 1 starts at +0.0 (natural AI ratings), ramping up +0.45 per event and +2.8 per year
+  return (year - 1) * 2.8 + evIdx * 0.45;
 }
+
 
     function calculateCareerTrioStats(roster, poi = null, isFinals = false, isContested = false, isOpen = false) {
       const base = calculateTeamStats(roster, poi);
@@ -4451,7 +4430,7 @@ const MAX_CAREER_YEARS = 5;
         selectedTemplates = [...locked, ...unlocked].slice(0, count);
       }
 
-      selectedTemplates.forEach((tpl, idx) => {
+          selectedTemplates.forEach((tpl, idx) => {
         const trio = tpl.roster.map(p => ({ ...p, stats: { ...p.stats } }));
         const baseStats = calculateTeamStats(trio);
         const poi = isOpenLobby
@@ -4459,11 +4438,17 @@ const MAX_CAREER_YEARS = 5;
           : pickFinalsPoi(baseStats);
 
         const finalStats = calculateTeamStats(trio, poi);
-        if (isOpenLobby) {
-          finalStats.igl = Math.max(62, finalStats.igl - 3);
-          finalStats.mech = Math.max(62, finalStats.mech - 3);
-          finalStats.clutch = Math.max(62, finalStats.clutch - 3);
-        }
+        const evProgress = careerState ? (careerState.eventIndex || 0) : 0;
+        const yrProgress = careerState ? ((careerState.year || 1) - 1) : 0;
+
+        // Starts at -7 in Event 1 (Cash Cup #1), reaches 0 by Major 2, and goes up to +4 by Globals & Year 2+
+        const aiProgressionDelta = Math.min(6, -7 + Math.floor(evProgress * 0.85) + (yrProgress * 3));
+        const openLobbyOffset = isOpenLobby ? -2 : 0;
+        const totalDelta = aiProgressionDelta + openLobbyOffset;
+
+        finalStats.igl = Math.max(66, Math.min(99, finalStats.igl + totalDelta));
+        finalStats.mech = Math.max(66, Math.min(99, finalStats.mech + totalDelta));
+        finalStats.clutch = Math.max(66, Math.min(99, finalStats.clutch + totalDelta));
 
         const qualTag = tpl.isLockedQual ? ` [${tpl.qualEvent.replace("FNCS ", "")} QUAL]` : "";
         rivals.push({
@@ -4490,6 +4475,7 @@ const MAX_CAREER_YEARS = 5;
 
       return rivals;
     }
+
 
     function dealOpenPoiCards(avoidIds = []) {
       const tiers = ["S", "A", "B", "C"];
@@ -4998,6 +4984,15 @@ function generateRoguelikeUpgradeCards(rank) {
   const rarityLabel = rank === 1 ? "Mythic Champion Draft" : (rank <= 5 ? "Elite Top-5 Draft" : "Standard Draft");
   const cards = [];
 
+  function generateRoguelikeUpgradeCards(rank) {
+  const currentYear = careerState.year || 1;
+  const maxPerks = getMaxPerksForYear(currentYear);
+  const ownedPerkIds = new Set((careerState.perks || []).map(p => p.id));
+  const atPerkCap = (careerState.perks || []).length >= maxPerks;
+
+  const rarityLabel = rank === 1 ? "Mythic Champion Draft" : (rank <= 5 ? "Elite Top-5 Draft" : (rank <= 15 ? "Contender Draft" : "Underdog Draft"));
+  const cards = [];
+
   // 1. Player stat upgrade (capped at 2 upgrades per player)
   const upgradeablePlayers = (careerState.roster || [])
     .map((p, idx) => ({ p, idx, used: getEffectivePlayerUpgradeCount(p) }))
@@ -5020,29 +5015,32 @@ function generateRoguelikeUpgradeCards(rank) {
     });
   }
 
-  // 2. Unique unowned perk (only when below this year's perk cap)
+  // 2. Unique unowned perk (strictly gated by placement & perk cap)
   const availablePerks = ROGUE_PERKS_CATALOG.filter(pk => !ownedPerkIds.has(pk.id));
   if (!atPerkCap && availablePerks.length > 0) {
     const weightedPool = availablePerks.filter(pk => {
       if (rank === 1) return pk.rarity === "mythic" || pk.rarity === "epic";
-      if (rank <= 8) return pk.rarity !== "mythic" || Math.random() < 0.35;
-      return pk.rarity === "rare" || pk.rarity === "epic";
+      if (rank <= 3) return pk.rarity === "epic" || (pk.rarity === "mythic" && Math.random() < 0.35);
+      if (rank <= 15) return pk.rarity === "epic" || pk.rarity === "rare";
+      return pk.rarity === "rare";
     });
-    const poolToUse = weightedPool.length > 0 ? weightedPool : availablePerks;
-    const chosenPerk = poolToUse[Math.floor(Math.random() * poolToUse.length)];
-    cards.push({
-      id: `perk_${chosenPerk.id}`,
-      type: "perk",
-      rarity: chosenPerk.rarity,
-      rarityTag: `${chosenPerk.rarity.toUpperCase()} PERK (${(careerState.perks || []).length + 1}/${maxPerks})`,
-      title: chosenPerk.name,
-      subtitle: "Permanent Run Perk • Unique",
-      desc: chosenPerk.desc,
-      perk: chosenPerk
-    });
+    const poolToUse = weightedPool.length > 0 ? weightedPool : availablePerks.filter(pk => pk.rarity === "rare");
+    if (poolToUse.length > 0) {
+      const chosenPerk = poolToUse[Math.floor(Math.random() * poolToUse.length)];
+      cards.push({
+        id: `perk_${chosenPerk.id}`,
+        type: "perk",
+        rarity: chosenPerk.rarity,
+        rarityTag: `${chosenPerk.rarity.toUpperCase()} PERK (${(careerState.perks || []).length + 1}/${maxPerks})`,
+        title: chosenPerk.name,
+        subtitle: "Permanent Run Perk • Unique",
+        desc: chosenPerk.desc,
+        perk: chosenPerk
+      });
+    }
   }
 
-    // 3. Roster swap / poach (if not locked for Globals)
+  // 3. Roster swap / poach (scaled strictly by placement & year)
   if (!careerState.qualifiedForGlobals && Array.isArray(PLAYERS)) {
     const currentIds = new Set((careerState.roster || []).map(p => p.id));
     const lockedAiPlayerIds = new Set();
@@ -5052,13 +5050,25 @@ function generateRoguelikeUpgradeCards(rank) {
       }
     });
 
-    const minTargetOvr = Math.min(96, 82 + currentYear * 2 + (rank <= 5 ? 3 : 0));
+    let minTargetOvr = 78 + Math.min(4, currentYear - 1);
+    let maxTargetOvr = 86 + Math.min(4, currentYear - 1);
+    if (rank === 1) {
+      minTargetOvr = 92;
+      maxTargetOvr = 99;
+    } else if (rank <= 5) {
+      minTargetOvr = 88;
+      maxTargetOvr = 94;
+    } else if (rank <= 15) {
+      minTargetOvr = 84;
+      maxTargetOvr = 90;
+    }
+
     const recruits = [];
     PLAYERS.forEach(p => {
       if (currentIds.has(p.id) || lockedAiPlayerIds.has(p.id)) return;
       Object.keys(p.seasons).forEach(era => {
         const s = p.seasons[era];
-        if (s.overall >= minTargetOvr) {
+        if (s.overall >= minTargetOvr && s.overall <= maxTargetOvr) {
           recruits.push({
             id: p.id,
             name: p.name,
@@ -5075,11 +5085,13 @@ function generateRoguelikeUpgradeCards(rank) {
 
     if (recruits.length > 0) {
       const recruit = recruits[Math.floor(Math.random() * recruits.length)];
+      const isMythic = recruit.overall >= 93;
+      const isEpic = recruit.overall >= 88 && recruit.overall < 93;
       cards.push({
         id: `poach_${recruit.id}_${Date.now()}`,
         type: "poach",
-        rarity: recruit.overall >= 93 ? "mythic" : "rare",
-        rarityTag: recruit.overall >= 93 ? "MYTHIC FREE AGENT" : "FREE AGENT POACH",
+        rarity: isMythic ? "mythic" : (isEpic ? "epic" : "rare"),
+        rarityTag: isMythic ? "MYTHIC FREE AGENT" : (isEpic ? "ELITE FREE AGENT" : "FREE AGENT POACH"),
         title: `Sign ${recruit.name} (${recruit.overall} OVR)`,
         subtitle: `${recruit.role} • ${recruit.region} • ${recruit.era}`,
         desc: `Replace one of your current players with ${recruit.name} (fresh 0/2 upgrades).`,
@@ -5088,11 +5100,16 @@ function generateRoguelikeUpgradeCards(rank) {
     }
   }
 
-
-  // Fill up to 3 cards with extra unique perks or eligible player upgrades
+  // Fill up to 3 cards with placement-appropriate perks or player upgrades
   while (cards.length < 3) {
     const usedCardPerkIds = new Set(cards.filter(c => c.type === "perk").map(c => c.perk.id));
-    const extraPerks = availablePerks.filter(pk => !usedCardPerkIds.has(pk.id));
+    const extraPerks = availablePerks.filter(pk => {
+      if (usedCardPerkIds.has(pk.id)) return false;
+      if (rank > 3 && pk.rarity === "mythic") return false;
+      if (rank > 15 && pk.rarity === "epic") return false;
+      return true;
+    });
+
     if (!atPerkCap && extraPerks.length > 0) {
       const pk = extraPerks[Math.floor(Math.random() * extraPerks.length)];
       cards.push({
@@ -5125,6 +5142,7 @@ function generateRoguelikeUpgradeCards(rank) {
 
   return { rarityLabel, cards };
 }
+
 
 function applyRoguelikeCard(card, replaceIdx = 0) {
   const currentYear = careerState.year || 1;
