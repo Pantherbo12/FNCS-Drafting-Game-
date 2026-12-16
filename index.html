@@ -3992,11 +3992,12 @@ const MAX_CAREER_YEARS = 5;
       addCareerLog(`Year ${yr} Aging Regression: ${summary.join(", ")} lost -1 OVR/stats.`, `YEAR ${yr}`);
     }
 
-   function getAiYearScaleBoost() {
+      function getAiYearScaleBoost() {
   const year = careerState ? (careerState.year || 1) : 1;
   const evIdx = careerState ? (careerState.eventIndex || 0) : 0;
-  return (year - 1) * 2.2 + evIdx * 0.25;
+  return 1.5 + (year - 1) * 3.2 + evIdx * 0.45;
 }
+
     function calculateCareerTrioStats(roster, poi = null, isFinals = false, isContested = false, isOpen = false) {
       const base = calculateTeamStats(roster, poi);
       const perks = (careerState && careerState.perks) ? careerState.perks : [];
