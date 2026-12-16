@@ -4442,13 +4442,14 @@ const MAX_CAREER_YEARS = 5;
         const yrProgress = careerState ? ((careerState.year || 1) - 1) : 0;
 
         // Starts at -7 in Event 1 (Cash Cup #1), reaches 0 by Major 2, and goes up to +4 by Globals & Year 2+
-        const aiProgressionDelta = Math.min(6, -7 + Math.floor(evProgress * 0.85) + (yrProgress * 3));
-        const openLobbyOffset = isOpenLobby ? -2 : 0;
+               // Starts at -11 in Event 1 (Cash Cup #1), reaches 0 by LCQ/Globals, and ramps up in Year 2+
+        const aiProgressionDelta = Math.min(5, -11 + Math.floor(evProgress * 1.0) + (yrProgress * 2.5));
+        const openLobbyOffset = isOpenLobby ? -4 : 0;
         const totalDelta = aiProgressionDelta + openLobbyOffset;
 
-        finalStats.igl = Math.max(66, Math.min(99, finalStats.igl + totalDelta));
-        finalStats.mech = Math.max(66, Math.min(99, finalStats.mech + totalDelta));
-        finalStats.clutch = Math.max(66, Math.min(99, finalStats.clutch + totalDelta));
+        finalStats.igl = Math.max(60, Math.min(99, finalStats.igl + totalDelta));
+        finalStats.mech = Math.max(60, Math.min(99, finalStats.mech + totalDelta));
+        finalStats.clutch = Math.max(60, Math.min(99, finalStats.clutch + totalDelta));
 
         const qualTag = tpl.isLockedQual ? ` [${tpl.qualEvent.replace("FNCS ", "")} QUAL]` : "";
         rivals.push({
@@ -5040,17 +5041,17 @@ function generateRoguelikeUpgradeCards(rank) {
       }
     });
 
-    let minTargetOvr = 78 + Math.min(4, currentYear - 1);
-    let maxTargetOvr = 86 + Math.min(4, currentYear - 1);
-    if (rank === 1) {
-      minTargetOvr = 92;
+       let minTargetOvr = 82 + Math.min(4, currentYear - 1);
+    let maxTargetOvr = 89 + Math.min(4, currentYear - 1);
+    if (rank <= 3) {
+      minTargetOvr = 91;
       maxTargetOvr = 99;
-    } else if (rank <= 5) {
-      minTargetOvr = 88;
+    } else if (rank <= 12) {
+      minTargetOvr = 87;
       maxTargetOvr = 94;
-    } else if (rank <= 15) {
+    } else if (rank <= 30) {
       minTargetOvr = 84;
-      maxTargetOvr = 90;
+      maxTargetOvr = 91;
     }
 
     const recruits = [];
