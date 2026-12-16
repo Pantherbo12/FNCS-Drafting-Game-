@@ -5042,25 +5042,52 @@ function generateRoguelikeUpgradeCards(rank) {
     });
   }
 
-  // 3. Roster swap / poach (if not locked for Globals)
-  if (!careerState.qualifiedForGlobals && typeof PRO_POOL !== "undefined" && Array.isArray(PRO_POOL)) {
-    const currentNames = new Set((careerState.roster || []).map(p => p.name));
+    // 3. Roster swap / poach (if not locked for Globals)
+  if (!careerState.qualifiedForGlobals && Array.isArray(PLAYERS)) {
+    const currentIds = new Set((careerState.roster || []).map(p => p.id));
+    const lockedAiPlayerIds = new Set();
+    (careerState.qualifiedTrios || []).forEach(q => {
+      if (!q.isUser && Array.isArray(q.roster)) {
+        q.roster.forEach(p => lockedAiPlayerIds.add(p.id));
+      }
+    });
+
     const minTargetOvr = Math.min(96, 82 + currentYear * 2 + (rank <= 5 ? 3 : 0));
-    const recruits = PRO_POOL.filter(p => !currentNames.has(p.name) && p.overall >= minTargetOvr);
+    const recruits = [];
+    PLAYERS.forEach(p => {
+      if (currentIds.has(p.id) || lockedAiPlayerIds.has(p.id)) return;
+      Object.keys(p.seasons).forEach(era => {
+        const s = p.seasons[era];
+        if (s.overall >= minTargetOvr) {
+          recruits.push({
+            id: p.id,
+            name: p.name,
+            era,
+            region: s.region,
+            role: s.role,
+            overall: s.overall,
+            stats: { ...s.stats },
+            note: s.note
+          });
+        }
+      });
+    });
+
     if (recruits.length > 0) {
       const recruit = recruits[Math.floor(Math.random() * recruits.length)];
       cards.push({
-        id: `poach_${recruit.name}_${Date.now()}`,
+        id: `poach_${recruit.id}_${Date.now()}`,
         type: "poach",
         rarity: recruit.overall >= 93 ? "mythic" : "rare",
         rarityTag: recruit.overall >= 93 ? "MYTHIC FREE AGENT" : "FREE AGENT POACH",
         title: `Sign ${recruit.name} (${recruit.overall} OVR)`,
-        subtitle: `${recruit.role || "Flex"} • Fresh 0/2 Upgrades`,
-        desc: `Replace one of your current players with ${recruit.name}.`,
+        subtitle: `${recruit.role} • ${recruit.region} • ${recruit.era}`,
+        desc: `Replace one of your current players with ${recruit.name} (fresh 0/2 upgrades).`,
         recruit: { ...recruit, upgradesUsed: 0 }
       });
     }
   }
+
 
   // Fill up to 3 cards with extra unique perks or eligible player upgrades
   while (cards.length < 3) {
