@@ -1627,7 +1627,7 @@
           "Chapter 7 (2026)": { region: "NAC", role: "IGL", overall: 92, stats: { igling: 95, mechanics: 88, clutch: 92 }, note: "4th at 2026 Antwerp Global LAN with Clix" }
         }
       },
-            {
+                 {
         id: "reet", name: "Reet",
         seasons: {
           "Chapter 2 (2019-2021)": { region: "NAW", role: "Fragger", overall: 90, stats: { igling: 76, mechanics: 94, clutch: 89 }, note: "Dominant NAW controller fragger" },
@@ -5456,13 +5456,14 @@ function applyRoguelikeCard(card, replaceIdx = 0) {
         } else {
           if (postHofBtn) postHofBtn.style.display = "none";
           const isBetweenRounds = careerActiveEvent && careerEventRoundIdx > 0 && !r.isGlobalsFinale;
-          cPostContinueBtn.textContent = isBetweenRounds
+                   cPostContinueBtn.textContent = isBetweenRounds
             ? `Pick Drop Spot for ${careerActiveEvent.name} Grand Finals`
             : "Continue to Run Hub";
           cPostContinueBtn.onclick = r.afterPickAction;
         }
-      } 
-    } 
+      }
+    }
+
     function renderCareerCalendarStrip() {
       careerCalendarStrip.innerHTML = "";
       CAREER_SCHEDULE.forEach((ev, idx) => {
